@@ -24,8 +24,7 @@
           "ssh",
           "user@host",
           "~/.local/bin/hermes",
-          "mcp",
-          "serve"
+          "mcp-serve"
         ],
       "disabled": true
       }
