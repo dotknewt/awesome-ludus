@@ -7,6 +7,7 @@ collections:
   - name: community.windows
 
 roles:
+  - name: dotknewt.atomic_red_team
   - name: badsectorlabs.ludus_adcs
     src: https://github.com/badsectorlabs/ludus_adcs
   - name: badsectorlabs.ludus_windows_utils
