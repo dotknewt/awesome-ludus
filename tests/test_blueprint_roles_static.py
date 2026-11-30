@@ -23,15 +23,18 @@ def blueprint_role_refs(data):
                 refs.append(item)
                 continue
             if not isinstance(item, dict):
-                refs.append(item)
+                refs.append(None)
                 continue
-            if isinstance(item.get("name"), str):
-                refs.append(item["name"])
+            refs.append(item.get("name") if isinstance(item.get("name"), str) else None)
             for dependency in item.get("depends_on", []) or []:
                 if isinstance(dependency, dict):
-                    refs.append(dependency.get("role"))
+                    refs.append(
+                        dependency.get("role")
+                        if isinstance(dependency.get("role"), str)
+                        else None
+                    )
                 else:
-                    refs.append(dependency)
+                    refs.append(None)
     return refs
 
 
@@ -47,11 +50,14 @@ def requirements(blueprint):
     path = ROOT / "blueprints" / blueprint / "requirements.yml"
     data = yaml.safe_load(path.read_text()) if path.exists() else {}
     data = data or {}
-    roles = {
-        item.get("name")
-        for item in data.get("roles", []) or []
-        if isinstance(item, dict) and isinstance(item.get("name"), str)
-    }
+    roles = set()
+    for item in data.get("roles", []) or []:
+        if isinstance(item, str):
+            roles.add(item)
+        elif isinstance(item, dict):
+            for key in ("name", "src"):
+                if isinstance(item.get(key), str):
+                    roles.add(item[key])
     collections = {
         item.get("name")
         for item in data.get("collections", []) or []
@@ -64,15 +70,61 @@ def vendored_roles():
     result = set()
     for metadata_path in sorted((ROOT / "ansible" / "roles").glob("*/meta/main.yml")):
         metadata = yaml.safe_load(metadata_path.read_text()) or {}
-        galaxy_info = metadata.get("galaxy_info", {})
+        galaxy_info = metadata.get("galaxy_info") or {}
         author = galaxy_info.get("author")
         role_name = galaxy_info.get("role_name")
-        if author and role_name:
-            result.add(f"{author}.{role_name}")
+        if not isinstance(author, str) or not author:
+            raise AssertionError(f"{metadata_path} has no galaxy_info.author")
+        if not isinstance(role_name, str) or not role_name:
+            raise AssertionError(f"{metadata_path} has no galaxy_info.role_name")
+        result.add(f"{author}.{role_name}")
     return result
 
 
 class BlueprintRolesStatic(unittest.TestCase):
+    def test_blueprints_and_fixture_are_nonempty(self):
+        source_blueprints = blueprints()
+        self.assertTrue(source_blueprints, "no blueprints/*/range-config.yml found")
+        self.assertTrue(fixture_roles(), "ludus role fixture is empty")
+        for blueprint, (_, refs) in source_blueprints.items():
+            with self.subTest(blueprint=blueprint):
+                self.assertTrue(
+                    refs,
+                    f"blueprint {blueprint} has no role references",
+                )
+
+    def test_blueprint_role_refs_extracts_supported_shapes(self):
+        data = {
+            "ludus": [
+                {
+                    "roles": [
+                        "dotknewt.from_string",
+                        {
+                            "name": "dotknewt.from_mapping",
+                            "depends_on": [
+                                {
+                                    "vm_name": "other",
+                                    "role": "example.collection.role",
+                                }
+                            ],
+                        },
+                        {"depends_on": []},
+                        17,
+                    ]
+                }
+            ]
+        }
+        self.assertEqual(
+            blueprint_role_refs(data),
+            [
+                "dotknewt.from_string",
+                "dotknewt.from_mapping",
+                "example.collection.role",
+                None,
+                None,
+            ],
+        )
+
     def test_dotknewt_refs_are_provided(self):
         provided = set(fixture_roles()) | vendored_roles()
         for blueprint, (_, refs) in blueprints().items():
@@ -116,6 +168,14 @@ class BlueprintRolesStatic(unittest.TestCase):
                         "in requirements.yml"
                     )
 
+    def test_ludus_roles_not_vendored_here(self):
+        overlap = set(fixture_roles()) & vendored_roles()
+        self.assertFalse(
+            overlap,
+            "ludus-roles identities are also vendored in awesome-ludus: "
+            + ", ".join(sorted(overlap)),
+        )
+
     def test_other_refs_declared(self):
         for blueprint, (_, refs) in blueprints().items():
             declared_roles, declared_collections = requirements(blueprint)
@@ -141,6 +201,11 @@ class BlueprintRolesStatic(unittest.TestCase):
                             f"blueprint {blueprint} uses role {ref} without "
                             f"declaring collection {'.'.join(parts[:2])}",
                         )
+                    else:
+                        self.fail(
+                            f"blueprint {blueprint} has unsupported role reference "
+                            f"{ref!r}"
+                        )
 
     def test_collections_for_ludus_roles_declared(self):
         fixture = fixture_roles()
@@ -161,7 +226,12 @@ class BlueprintRolesStatic(unittest.TestCase):
         for blueprint, (_, refs) in blueprints().items():
             for ref in refs:
                 with self.subTest(blueprint=blueprint, role=ref):
-                    self.assertIsInstance(ref, str)
+                    if not isinstance(ref, str):
+                        self.fail(
+                            f"blueprint {blueprint} has non-string role reference "
+                            f"{ref!r}"
+                        )
+                        continue
                     parts = ref.split(".")
                     self.assertGreaterEqual(
                         len(parts),
