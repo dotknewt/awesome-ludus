@@ -46,9 +46,9 @@ The range config is authoritative for template names.
 
 ## GitLab CE
 
-The `{{ range_id }}-gitlab` VM runs the local `linux_gitlab_ce` role from
-[`ansible/roles/linux_gitlab_ce`](../../ansible/roles/linux_gitlab_ce). Ensure the
-`debian-12-x64-server-template` template and `linux_gitlab_ce` role are
+The `{{ range_id }}-gitlab` VM runs the `dotknewt.linux_gitlab_ce` role from
+the [ludus-roles source](https://github.com/dotknewt/ludus-roles). Ensure the
+`debian-12-x64-server-template` template and `dotknewt.linux_gitlab_ce` role are
 available on the Ludus server before deploying. Debian 12 follows the role's
 documented example and supported-platform metadata.
 
@@ -74,11 +74,11 @@ single-node Ludus only and does not create bridges, restart networking, or
 configure individual VLANs independently.
 
 To apply or reapply these settings directly on the host once the range bridge
-exists, follow the [bridge role guide](../../ansible/roles/ludus_bridge_promisq/README.md)
+exists, follow the [bridge role guide](https://github.com/dotknewt/ludus-roles)
 and run its wrapper **on the single-node Ludus/Proxmox host**, with Ansible installed:
 
 ```sh
-cd /path/to/awesome-ludus/ansible/roles/ludus_bridge_promisq
+cd /path/to/ludus-roles
 BRIDGE_NUM=3 ./configure-bridge.sh
 ```
 
@@ -89,7 +89,7 @@ The playbook runs locally on the host and requires the bridge to already exist.
 Removing the role or deleting this blueprint's range does not remove its
 persistent host hook. Before deleting the range or reusing its numeric
 allocation, follow the bridge role's exact
-[retirement procedure](../../ansible/roles/ludus_bridge_promisq/README.md#retiring-a-range-or-this-role).
+[retirement procedure](https://github.com/dotknewt/ludus-roles#retiring-a-range-or-this-role).
 
 ## Credentials
 

@@ -1,8 +1,22 @@
-# Linux role identity migration
+# Role identity migration
 
-This repository standardizes source-local directory names and
-`galaxy_info.role_name`. It does not migrate an installed Ludus server or
+The reusable roles now come from the standalone
+[`dotknewt/ludus-roles`](https://github.com/dotknewt/ludus-roles) source.
+Awesome-ludus retains only blueprint-specific `role_*` roles under
+`ansible/roles/`. This change standardizes source-local directory names and
+`galaxy_info.role_name`; it does not migrate an installed Ludus server or
 change role variable APIs.
+
+## Current source contract
+
+- Register `https://github.com/dotknewt/ludus-roles` with `ludus source add
+  ... --all` before deploying a blueprint.
+- Use `dotknewt.<role_name>` for roles supplied by ludus-roles and for the
+  vendored `role_*` roles.
+- Do not list ludus-roles identities in blueprint `requirements.yml`; declare
+  upstream roles and collections there.
+- Every role has a digits-only semver in `meta/version.yml`. A role change
+  requires a strictly greater version.
 
 ## Historical identities
 

@@ -1,6 +1,20 @@
 # Awesome Ludus Source
-Add: `ludus source add https://github.com/dotknewt/awesome-ludus-sauce.git --id awesome-ludus-sauce --force` 
+Add: `ludus source add https://github.com/dotknewt/awesome-ludus-sauce.git --id awesome-ludus-sauce --force`
 Apply a blueprint: `ludus blueprint apply awesome-ludus-sauce/constructing-defense --target-range condef`
+
+## Prerequisites: roles source
+
+The reusable Ansible roles are distributed by the separate
+[dotknewt/ludus-roles](https://github.com/dotknewt/ludus-roles) source.
+Register it before deploying a blueprint:
+
+```sh
+ludus source add https://github.com/dotknewt/ludus-roles --all
+```
+
+Ludus may report `UndeclaredDependency` warnings for roles supplied by the
+ludus-roles source. These roles are intentionally not repeated in blueprint
+`requirements.yml`; the warnings are expected for this source layout.
 
 ## Prerequisites: templates source
 
@@ -40,11 +54,12 @@ When adding an upstream Ansible role:
 
 ## Configure the host packet capture bridge
 
-Once the range bridge exists, use the [bridge role guide](ansible/roles/ludus_bridge_promisq/README.md)
+Once the range bridge exists, use the
+[bridge role guide](https://github.com/dotknewt/ludus-roles)
 to run its wrapper **on the single-node Ludus/Proxmox host**, with Ansible installed:
 
 ```sh
-cd /path/to/awesome-ludus/ansible/roles/ludus_bridge_promisq
+cd /path/to/ludus-roles
 BRIDGE_NUM=3 ./configure-bridge.sh
 ```
 
@@ -54,5 +69,5 @@ The playbook runs locally on the host, enables promiscuous mode, sets bridge
 ageing time to `0`, and installs a persistent interface-up hook to reapply those
 settings. The bridge must already exist.
 
-See the [bridge role documentation](ansible/roles/ludus_bridge_promisq/README.md)
+See the [bridge role documentation](https://github.com/dotknewt/ludus-roles)
 for host prerequisites and the hook retirement procedure.

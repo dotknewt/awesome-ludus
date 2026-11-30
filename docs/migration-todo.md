@@ -12,6 +12,15 @@ This is the **sole authoritative status/checkpoint ledger** for the migration ev
 
 All tasks below are **proposed and unchecked**. Update status only when the definition is met; record evidence and blockers here. Do not treat a checkbox as implied authorization.
 
+## Roles-source cutover pointer
+
+MIG-001 through MIG-004 are superseded for this work by the approved
+roles-only source decision in [migration-plan.md](migration-plan.md). The local
+cutover keeps the nine blueprint-specific `role_*` roles in awesome-ludus and
+provides reusable roles from `dotknewt/ludus-roles`; requirements and identity
+evidence are recorded in the Task 6 report. Publication, target-version
+compatibility, and live verification remain separate gates.
+
 ## Tasks
 
 - [ ] **MIG-001 — Set migration governance and scope** — Status: proposed. Decide owner, repository visibility/names, maintainers, scope, and whether legacy `role_*` directories are candidates. **Accept:** decisions and approver are recorded here. See plan: Recommendation; Proposed decisions §1 and §5.
