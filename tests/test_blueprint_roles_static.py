@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Static consistency checks for blueprint role sources and dependencies."""
+
+from pathlib import Path
+import unittest
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "tests" / "fixtures" / "ludus_roles.yml"
+
+
+def fixture_roles():
+    return yaml.safe_load(FIXTURE.read_text()) or {}
+
+
+def blueprint_role_refs(data):
+    refs = []
+    for vm in data.get("ludus", []):
+        for item in vm.get("roles", []) or []:
+            if isinstance(item, str):
+                refs.append(item)
+                continue
+            if not isinstance(item, dict):
+                refs.append(item)
+                continue
+            if isinstance(item.get("name"), str):
+                refs.append(item["name"])
+            for dependency in item.get("depends_on", []) or []:
+                if isinstance(dependency, dict):
+                    refs.append(dependency.get("role"))
+                else:
+                    refs.append(dependency)
+    return refs
+
+
+def blueprints():
+    result = {}
+    for config in sorted(ROOT.glob("blueprints/*/range-config.yml")):
+        data = yaml.safe_load(config.read_text()) or {}
+        result[config.parent.name] = (data, blueprint_role_refs(data))
+    return result
+
+
+def requirements(blueprint):
+    path = ROOT / "blueprints" / blueprint / "requirements.yml"
+    data = yaml.safe_load(path.read_text()) if path.exists() else {}
+    data = data or {}
+    roles = {
+        item.get("name")
+        for item in data.get("roles", []) or []
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    }
+    collections = {
+        item.get("name")
+        for item in data.get("collections", []) or []
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    }
+    return roles, collections
+
+
+def vendored_roles():
+    result = set()
+    for metadata_path in sorted((ROOT / "ansible" / "roles").glob("*/meta/main.yml")):
+        metadata = yaml.safe_load(metadata_path.read_text()) or {}
+        galaxy_info = metadata.get("galaxy_info", {})
+        author = galaxy_info.get("author")
+        role_name = galaxy_info.get("role_name")
+        if author and role_name:
+            result.add(f"{author}.{role_name}")
+    return result
+
+
+class BlueprintRolesStatic(unittest.TestCase):
+    def test_dotknewt_refs_are_provided(self):
+        provided = set(fixture_roles()) | vendored_roles()
+        for blueprint, (_, refs) in blueprints().items():
+            for ref in sorted(
+                {
+                    ref
+                    for ref in refs
+                    if isinstance(ref, str) and ref.startswith("dotknewt.")
+                }
+            ):
+                with self.subTest(blueprint=blueprint, role=ref):
+                    self.assertIn(
+                        ref,
+                        provided,
+                        f"blueprint {blueprint} uses {ref}, which is not provided",
+                    )
+
+    def test_vendored_refs_declared(self):
+        vendored = vendored_roles()
+        for blueprint, (_, refs) in blueprints().items():
+            declared_roles, _ = requirements(blueprint)
+            for ref in sorted(
+                set(refs) & {ref for ref in vendored if ref.startswith("dotknewt.")}
+            ):
+                with self.subTest(blueprint=blueprint, role=ref):
+                    self.assertIn(
+                        ref,
+                        declared_roles,
+                        f"blueprint {blueprint} references vendored role {ref} "
+                        "without declaring it in requirements.yml",
+                    )
+
+    def test_ludus_roles_not_declared(self):
+        fixture = set(fixture_roles())
+        for blueprint in blueprints():
+            declared_roles, _ = requirements(blueprint)
+            for ref in sorted(fixture & declared_roles):
+                with self.subTest(blueprint=blueprint, role=ref):
+                    self.fail(
+                        f"blueprint {blueprint} declares ludus-roles role {ref} "
+                        "in requirements.yml"
+                    )
+
+    def test_other_refs_declared(self):
+        for blueprint, (_, refs) in blueprints().items():
+            declared_roles, declared_collections = requirements(blueprint)
+            for ref in sorted(
+                {
+                    ref
+                    for ref in refs
+                    if isinstance(ref, str) and not ref.startswith("dotknewt.")
+                }
+            ):
+                parts = ref.split(".")
+                with self.subTest(blueprint=blueprint, role=ref):
+                    if len(parts) == 2:
+                        self.assertIn(
+                            ref,
+                            declared_roles,
+                            f"blueprint {blueprint} uses undeclared role {ref}",
+                        )
+                    elif len(parts) == 3:
+                        self.assertIn(
+                            ".".join(parts[:2]),
+                            declared_collections,
+                            f"blueprint {blueprint} uses role {ref} without "
+                            f"declaring collection {'.'.join(parts[:2])}",
+                        )
+
+    def test_collections_for_ludus_roles_declared(self):
+        fixture = fixture_roles()
+        for blueprint, (_, refs) in blueprints().items():
+            _, declared_collections = requirements(blueprint)
+            used = sorted(set(refs) & set(fixture))
+            required = (
+                set().union(*(set(fixture[ref]) for ref in used)) if used else set()
+            )
+            for collection in sorted(required - declared_collections):
+                with self.subTest(blueprint=blueprint, collection=collection):
+                    self.fail(
+                        f"blueprint {blueprint} uses ludus-roles {used} but does not "
+                        f"declare collection {collection}"
+                    )
+
+    def test_no_bare_role_refs(self):
+        for blueprint, (_, refs) in blueprints().items():
+            for ref in refs:
+                with self.subTest(blueprint=blueprint, role=ref):
+                    self.assertIsInstance(ref, str)
+                    parts = ref.split(".")
+                    self.assertGreaterEqual(
+                        len(parts),
+                        2,
+                        f"blueprint {blueprint} has bare role reference {ref!r}",
+                    )
+                    self.assertTrue(
+                        all(parts),
+                        f"blueprint {blueprint} has role reference with an empty namespace: {ref!r}",
+                    )
+
+
+if __name__ == "__main__":
+    unittest.main()
