@@ -1,0 +1,18 @@
+# from dotknewt/ludus-roles 45e0b2b
+splunk_forwarder:
+  windows_inputs:
+    - WinEventLog://Security
+    - WinEventLog://System
+    - WinEventLog://Application
+    - WinEventLog://Microsoft-Windows-Sysmon/Operational
+    - WinEventLog://Microsoft-Windows-PowerShell/Operational
+  linux_monitors:
+    - path: /var/log/laurel/audit.log
+      sourcetype: laurel:json
+      index: main
+linux_gitlab_runner:
+  executor_image: alpine:latest
+  registration_task_markers:
+    - "- --executor"
+    - "- docker"
+    - "- --docker-image"

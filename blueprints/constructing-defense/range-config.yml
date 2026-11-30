@@ -184,6 +184,7 @@ ludus:
     cpus: 8
     linux: true
     roles:
+      - dotknewt.ludus_bridge_promisq
       - dotknewt.ludus_install_malcolm
     role_vars:
       # Existing Constructing Defense lab credential; replace outside this lab.
