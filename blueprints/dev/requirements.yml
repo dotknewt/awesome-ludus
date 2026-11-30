@@ -8,6 +8,14 @@ collections:
 
 roles:
   - name: dotknewt.atomic_red_team
+  - name: dotknewt.atomic_red_team
+  - name: dotknewt.linux_logging
+  - name: dotknewt.linux_splunk_server
+  - name: dotknewt.ludus_install_malcolm
+  - name: dotknewt.ludus_install_sysmon
+  - name: dotknewt.splunk_forwarder
+  - name: dotknewt.windows_logging_policy
+  - name: dotknewt.windows_sysinternals
   - name: badsectorlabs.ludus_adcs
     src: https://github.com/badsectorlabs/ludus_adcs
   - name: badsectorlabs.ludus_windows_utils
