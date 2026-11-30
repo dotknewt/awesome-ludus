@@ -9,7 +9,7 @@ You must have the ubuntu-20.04-x64-server-template built on your ludus host. You
 ```
 git clone https://gitlab.com/badsectorlabs/ludus.git
 cd ludus/templates
-ludus templates add -d ubuntu-20.04-x64-server
+ludus templates add -d ubuntu-24.04-x64-server
 ludus templates build
 ```
 
@@ -26,7 +26,7 @@ None.
 ```yaml
 - hosts: remnux_hosts
   roles:
-    - ludus_install_remnux
+    - dotknewt.ludus_install_remnux
 ```
 
 ## Example Ludus Range Config
@@ -42,7 +42,7 @@ ludus:
     cpus: 4
     linux: true
     roles:
-      - ludus_install_remnux
+      - dotknewt.ludus_install_remnux
 ```
 
 ## License
