@@ -224,11 +224,6 @@
                 </SynchronousCommand>
                 <SynchronousCommand wcm:action="add">
                     <Order>4</Order>
-                    <CommandLine>dism /online /Set-InputLocale:0409:00000414</CommandLine>
-                    <Description>Default input keyboard NO, display language stays en-US</Description>
-                </SynchronousCommand>
-                <SynchronousCommand wcm:action="add">
-                    <Order>5</Order>
                     <CommandLine>powershell -NoProfile -ExecutionPolicy Bypass -Command "Set-WinUserLanguageList -LanguageList (New-WinUserLanguageList en-US | ForEach-Object { $_.InputMethodTips.Clear(); $_.InputMethodTips.Add('0409:00000414'); $_ }) -Force; Set-WinDefaultInputMethodOverride -InputTip '0409:00000414'; Copy-UserInternationalSettingsToSystem -WelcomeScreen $true -NewUser $true"</CommandLine>
                     <Description>Apply NO keyboard to current user, welcome screen and new users (display stays en-US)</Description>
                 </SynchronousCommand>
