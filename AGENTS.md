@@ -14,6 +14,7 @@ When reviewing, adding, or creating Ludus skills, follow [the official documenta
 When authoring or reviewing Ludus sources, blueprints, range configs, or roles, follow the mandatory [Ludus authoring policy](docs/instructions/ludus-authoring.md). It distinguishes repository policy from official behavior and defines verification and evidence requirements.
 
 Packer templates live in the separate template-only source `~/Projects/repos/ludus-templates` ([dotknewt/ludus-templates](https://github.com/dotknewt/ludus-templates)); this repository has no `templates/` tree. Make template changes there, and treat templates as an external prerequisite of blueprints here (see [Prerequisites: templates source](README.md#prerequisites-templates-source)).
+Reusable roles live in the separate roles-only source `~/Projects/repos/ludus-roles` ([dotknewt/ludus-roles](https://github.com/dotknewt/ludus-roles)); blueprint-specific roles stay in `ansible/roles/`.
 
 For static Ansible checks (`ansible-playbook --syntax-check`, `ansible-lint`, `yamllint`), use the `ansible-validation` skill and its bundled validator. Its inventory must cover every in-scope target and report unresolved paths or harnesses as coverage errors. A missing executable remains an unverified warning, not a pass.
 

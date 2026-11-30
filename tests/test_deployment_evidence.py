@@ -1,4 +1,3 @@
-import ast
 import io
 import json
 import os
@@ -8,10 +7,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import deployment_evidence as de
 import deployment_evidence_profiles as profiles
+
+ROLE_CONTRACT_FIXTURE = ROOT / "tests/fixtures/ludus_role_contracts.yml"
 
 SHARED_TASK = "splunk_container_logs : Publish the sanitized shared HEC input diagnostic report"
 KUBE_TASK = "splunk_container_logs : Publish the sanitized Kubernetes input diagnostic report"
@@ -21,19 +24,6 @@ VALID_TASKS = [SHARED_TASK, KUBE_TASK, HELM_TASK]
 
 def status(state="SUCCESS", deployment="2026-10-25T11:03:55.13Z", range_id="r1"):
     return {"rangeID": range_id, "lastDeployment": deployment, "rangeState": state, "private": "STATUS-CANARY"}
-
-
-def names_from_action_plugin():
-    source = (ROOT / "ansible/roles/splunk_container_logs/action_plugins/splunk_container_logs_input_diagnostics.py").read_text()
-    tree = ast.parse(source)
-    result = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            name = node.targets[0].id
-            if name in {"CONDITION_CATALOGUE", "KUBERNETES_CONDITION_CATALOGUE", "TYPE_VARIABLES", "KUBERNETES_TYPE_VARIABLES", "TYPE_CODES", "EVALUATION_ERROR"}:
-                value = ast.literal_eval(node.value)
-                result[name] = [row[0] for row in value] if "CATALOGUE" in name else value
-    return result
 
 
 def valid_input_report(kubernetes=False):
@@ -114,28 +104,18 @@ class ParserTests(unittest.TestCase):
                 self.assertEqual(result["reports"][0]["profile"], profile)
                 self.assertEqual(result["reports"][0]["report"], report)
 
-    def test_catalogues_are_static_ast_agreements_with_role_source(self):
-        actual = names_from_action_plugin()
-        self.assertEqual(actual["CONDITION_CATALOGUE"], list(profiles.PREDICATES["shared"]))
-        self.assertEqual(actual["KUBERNETES_CONDITION_CATALOGUE"], list(profiles.PREDICATES["kubernetes"]))
-        self.assertEqual(list(actual["TYPE_VARIABLES"]), list(profiles.TYPE_VARIABLES["shared"]))
-        self.assertEqual(list(actual["KUBERNETES_TYPE_VARIABLES"]), list(profiles.TYPE_VARIABLES["kubernetes"]))
-        self.assertEqual(set(actual["TYPE_CODES"].values()) | {actual["EVALUATION_ERROR"], "other"}, profiles.TYPE_CODES)
-        helm_source = (ROOT / "ansible/roles/splunk_container_logs/action_plugins/splunk_container_logs_helm_diagnostics.py").read_text()
-        helm_ast = ast.parse(helm_source)
-        constants = {node.targets[0].id: ast.literal_eval(node.value) for node in helm_ast.body
-                     if isinstance(node, ast.Assign) and len(node.targets) == 1
-                     and isinstance(node.targets[0], ast.Name)
-                     and node.targets[0].id in {"CLASSIFICATION_KEYS", "FQCN", "PROVENANCE"}}
-        self.assertEqual(tuple(constants["CLASSIFICATION_KEYS"]), profiles.HELM_CLASSIFICATIONS)
-        self.assertEqual(constants["FQCN"], "kubernetes.core.helm")
-        self.assertEqual(constants["PROVENANCE"], "post_failure_loader_snapshot")
-        task_sources = [ROOT / "ansible/roles/splunk_container_logs/tasks/preflight.yml",
-                        ROOT / "ansible/roles/splunk_container_logs/tasks/kubernetes/input.yml",
-                        ROOT / "ansible/roles/splunk_container_logs/tasks/kubernetes/helm.yml"]
-        source_text = "\n".join(path.read_text() for path in task_sources)
-        for profile_task in profiles.PROFILE_TASKS.values():
-            self.assertIn(profile_task.split(" : ", 1)[1], source_text)
+    def test_profiles_agree_with_ludus_role_contract_fixture(self):
+        contract = yaml.safe_load(ROLE_CONTRACT_FIXTURE.read_text())
+        self.assertEqual(contract["predicates"]["shared"], list(profiles.PREDICATES["shared"]))
+        self.assertEqual(contract["predicates"]["kubernetes"], list(profiles.PREDICATES["kubernetes"]))
+        self.assertEqual(contract["type_variables"]["shared"], list(profiles.TYPE_VARIABLES["shared"]))
+        self.assertEqual(contract["type_variables"]["kubernetes"], list(profiles.TYPE_VARIABLES["kubernetes"]))
+        self.assertEqual(
+            set(contract["type_codes"].values()) | {contract["evaluation_error"], "other"},
+            profiles.TYPE_CODES,
+        )
+        self.assertEqual(tuple(contract["helm_classifications"]), profiles.HELM_CLASSIFICATIONS)
+        self.assertEqual(contract["profile_tasks"], profiles.PROFILE_TASKS)
 
     def test_invalid_rows_duplicates_unknown_identifiers_and_metadata_types_reject(self):
         report = valid_input_report()

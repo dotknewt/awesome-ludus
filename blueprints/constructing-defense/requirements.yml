@@ -1,11 +1,23 @@
 # requirements.yml: external dependencies for the constructing-defense blueprint.
-# Local roles (role_*, ludus_install_sysmon) are vendored in this source's ansible/roles/.
+# Roles from the ludus-roles source are provided by that source and are not listed here.
 
 ---
 
 collections:
   - name: ansible.posix
+  - name: ansible.windows
   - name: community.crypto
+  - name: community.windows
 
 roles:
   - name: badsectorlabs.ludus_adcs
+    src: https://github.com/badsectorlabs/ludus_adcs
+  - name: dotknewt.role_gpo_deploy
+  - name: dotknewt.role_k8s_telemetry_collection
+  - name: dotknewt.role_linux_logging
+  - name: dotknewt.role_splunk_collector_certer
+  - name: dotknewt.role_splunk_collector_linuxv
+  - name: dotknewt.role_splunk_collector_win11a
+  - name: dotknewt.role_splunk_collector_win11v
+  - name: dotknewt.role_splunk_hec_validate
+  - name: dotknewt.role_splunk_install

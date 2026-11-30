@@ -1,8 +1,0 @@
----
-- name: Syntax-check the complete Malcolm role
-  hosts: localhost
-  gather_facts: false
-  roles:
-    - role: ludus_install_malcolm
-  vars:
-    ludus_install_malcolm_admin_password: syntax-check-only

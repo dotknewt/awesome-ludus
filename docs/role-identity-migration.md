@@ -1,8 +1,22 @@
-# Linux role identity migration
+# Role identity migration
 
-This repository standardizes source-local directory names and
-`galaxy_info.role_name`. It does not migrate an installed Ludus server or
+The reusable roles now come from the standalone
+[`dotknewt/ludus-roles`](https://github.com/dotknewt/ludus-roles) source.
+Awesome-ludus retains only blueprint-specific `role_*` roles under
+`ansible/roles/`. This change standardizes source-local directory names and
+`galaxy_info.role_name`; it does not migrate an installed Ludus server or
 change role variable APIs.
+
+## Current source contract
+
+- Register `https://github.com/dotknewt/ludus-roles` with `ludus source add
+  ... --all` before deploying a blueprint.
+- Use `dotknewt.<role_name>` for roles supplied by ludus-roles and for the
+  vendored `role_*` roles.
+- Do not list ludus-roles identities in blueprint `requirements.yml`; declare
+  upstream roles and collections there.
+- Every role has a digits-only semver in `meta/version.yml`. A role change
+  requires a strictly greater version.
 
 ## Historical identities
 
@@ -14,6 +28,11 @@ change role variable APIs.
 | Directory and metadata identity `ludus_gitlab_runner` | `linux_gitlab_runner` |
 | Directory and metadata identity `ludus_k3s_bootstrap` | `linux_k3s_bootstrap` |
 | Directory `linux_docker`; metadata identity `ludus_install_docker` | `linux_install_docker` |
+| Directory `linux_malcolm` | `ludus_install_malcolm` |
+| Directory `linux_minikube` | `ludus_install_minikube` |
+| Directory `linux_remnux` | `ludus_install_remnux` |
+| Directory `windows_rearm` | `ludus_rearm_windows` |
+| Directory `windows_sysmon` | `ludus_install_sysmon` |
 
 Legacy tokens in variable prefixes remain supported inputs, not role aliases.
 Persisted ownership markers also retain their historical values: Runner's
@@ -24,6 +43,10 @@ Existing author attribution is preserved. Historical specifications and
 incident records describe the identities used at their recorded time; they
 are not current installation instructions. No compatibility-wrapper roles
 are provided.
+
+The Ludus server source (`ludus-api` `ansible_inventory.go` `localRoleName`,
+upstream commit `0eae8f0`) installs source roles as `<author>.<role_name>`,
+which is why references use `dotknewt`.
 
 ## Staged operator migration
 

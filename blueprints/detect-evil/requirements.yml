@@ -1,11 +1,15 @@
-# requirements.yml: external dependencies for the constructing-defense blueprint.
-# Local roles (role_*, ludus_install_sysmon) are vendored in this source's ansible/roles/.
+# requirements.yml: external dependencies for the detect-evil blueprint.
+# Roles from the ludus-roles source are provided by that source and are not listed here.
 
 ---
 
 collections:
   - name: ansible.posix
+  - name: ansible.windows
   - name: community.crypto
+  - name: community.general
+  - name: community.windows
 
 roles:
   - name: badsectorlabs.ludus_adcs
+    src: https://github.com/badsectorlabs/ludus_adcs

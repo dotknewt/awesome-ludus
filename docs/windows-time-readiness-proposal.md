@@ -10,7 +10,7 @@ correct time persists across reboots after synchronization.
 
 ## Proposed implementation
 
-- Add a reusable `ansible/roles/ludus_windows_time/` role.
+- Add a reusable role to the standalone `ludus-roles` source.
 - Detect domain membership; use the AD hierarchy for members and configurable NTP
   for standalone clients. Do not alter the configured timezone.
 - Ensure W32Time is enabled and running, request synchronization, and poll readiness.
@@ -27,8 +27,8 @@ correct time persists across reboots after synchronization.
 ## Integration
 
 In `docs/examples/splunk-dev1/range-config.yml`, order the Windows roles as time
-readiness, Sysmon, then Splunk forwarder. Preserve the forwarder's Splunk-server
-dependency. Leave telemetry role internals unchanged.
+readiness, Sysmon, then `dotknewt.splunk_forwarder`. Preserve the forwarder's
+Splunk-server dependency. Leave telemetry role internals unchanged.
 
 Repository inspection found no reusable Windows synchronization role. The dev1
 example has no domain stanza and already sets `defaults.timezone: Europe/Oslo`.

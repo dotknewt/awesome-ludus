@@ -3,7 +3,7 @@
 > **Historical / superseded:** This closeout predates the forwarder-role
 > consolidation. Its recorded commands and results below refer to retired paths
 > and are preserved as historical evidence, not current validation. See the
-> merged [`splunk_forwarder` role](../../../ansible/roles/splunk_forwarder/README.md)
+> merged [`dotknewt.splunk_forwarder` role](https://github.com/dotknewt/ludus-roles/blob/main/ansible/roles/splunk_forwarder/README.md)
 > and [current consolidation plan](../../superpowers/plans/2026-10-21-splunk-forwarder-merge.md)
 > for the current static scope; this notice does not imply runtime readiness.
 

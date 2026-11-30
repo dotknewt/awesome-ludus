@@ -1,0 +1,31 @@
+# from dotknewt/ludus-roles 71642b975f3bb29e1a48f7da1b876fe17f845cb2
+dotknewt.atomic_red_team:
+  - ansible.windows
+dotknewt.linux_gitlab_ce:
+  - community.general
+dotknewt.linux_gitlab_runner: []
+dotknewt.linux_install_docker: []
+dotknewt.linux_k3s_bootstrap: []
+dotknewt.linux_logging: []
+dotknewt.linux_splunk_server:
+  - community.general
+dotknewt.ludus_bridge_promisq: []
+dotknewt.ludus_install_malcolm:
+  - ansible.posix
+  - community.crypto
+dotknewt.ludus_install_minikube: []
+dotknewt.ludus_install_remnux: []
+dotknewt.ludus_install_sysmon:
+  - ansible.windows
+  - community.windows
+dotknewt.ludus_rearm_windows:
+  - ansible.windows
+dotknewt.splunk_container_logs:
+  - kubernetes.core
+dotknewt.splunk_forwarder:
+  - ansible.windows
+dotknewt.windows_logging_policy:
+  - ansible.windows
+dotknewt.windows_sysinternals:
+  - ansible.windows
+  - community.windows

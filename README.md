@@ -1,6 +1,27 @@
 # Awesome Ludus Source
-Add: `ludus source add https://github.com/dotknewt/awesome-ludus-sauce.git --id awesome-ludus-sauce --force` 
-Apply a blueprint: `ludus blueprint apply awesome-ludus-sauce/constructing-defense --target-range condef`
+
+## Quick start
+
+1. Add the roles source: `ludus source add https://github.com/dotknewt/ludus-roles --all`
+2. Add the templates source: `ludus source add https://github.com/dotknewt/ludus-templates --all`
+3. Build the Ludus templates: `ludus templates build`
+4. Add this source: `ludus source add https://github.com/dotknewt/awesome-ludus-sauce.git --id awesome-ludus-sauce --force`
+5. Apply a blueprint: `ludus blueprint apply awesome-ludus-sauce/constructing-defense --target-range condef`
+6. Deploy the range: `ludus range deploy -r condef`
+
+## Prerequisites: roles source
+
+The reusable Ansible roles are distributed by the separate
+[dotknewt/ludus-roles](https://github.com/dotknewt/ludus-roles) source.
+Register it before deploying a blueprint:
+
+```sh
+ludus source add https://github.com/dotknewt/ludus-roles --all
+```
+
+Ludus may report `UndeclaredDependency` warnings for roles supplied by the
+ludus-roles source. These roles are intentionally not repeated in blueprint
+`requirements.yml`; the warnings are expected for this source layout.
 
 ## Prerequisites: templates source
 
@@ -17,34 +38,29 @@ Blueprints reference templates by their Packer `vm_name` (for example
 `no-windows-server-2022-x64-template`). Ludus does not check that the
 templates exist, so `tests/test_blueprint_templates_static.py` compares the
 blueprints against `tests/fixtures/ludus_templates_names.txt`. Regenerate that
-list when the templates source changes.
+list when the templates source changes. Regenerate
+`tests/fixtures/ludus_roles.yml` and `tests/fixtures/ludus_role_contracts.yml`
+from the `ludus-roles` source when its role catalogue or contracts change, and
+update each fixture header to the source commit SHA.
 
-## Submodule checklist
+## Requirements and role sources
 
-When adding an upstream Ansible role:
-
-- [ ] Inspect the destination for existing files. If it is an empty directory,
-  remove it with `rmdir` before adding the submodule.
-- [ ] Register the submodule:
-  `git submodule add <repository-url> ansible/roles/<role-name>`.
-  Editing `.gitmodules` alone does not register a submodule.
-- [ ] Run `git ls-files --stage ansible/roles/<role-name>` and confirm the entry
-  has mode `160000`. Its commit must match
-  `git -C ansible/roles/<role-name> rev-parse HEAD`.
-- [ ] Run `git submodule update --init --recursive`, then
-  `git submodule status --recursive`. Confirm there are no `-` (uninitialized),
-  `+` (commit mismatch), or `U` (conflict) prefixes.
-- [ ] Include both `.gitmodules` and the pinned submodule entry in the parent
-  repository commit. Ensure the pinned commit is available from the upstream
-  repository so other clones can initialize it.
+- Declare upstream Ansible roles and collections in each blueprint's
+  `requirements.yml`. Do not add a role version; see
+  `docs/instructions/ludus-authoring.md`. Off-Galaxy roles must include `src`.
+- Reusable `dotknewt.*` roles are supplied by the standalone `ludus-roles`
+  source.
+- Blueprint-specific roles belong in `ansible/roles/` and must include
+  `meta/version.yml`.
 
 ## Configure the host packet capture bridge
 
-Once the range bridge exists, use the [bridge role guide](ansible/roles/ludus_bridge_promisq/README.md)
+Once the range bridge exists, use the
+[bridge role guide](https://github.com/dotknewt/ludus-roles/blob/main/ansible/roles/ludus_bridge_promisq/README.md)
 to run its wrapper **on the single-node Ludus/Proxmox host**, with Ansible installed:
 
 ```sh
-cd /path/to/awesome-ludus/ansible/roles/ludus_bridge_promisq
+cd /path/to/ludus-roles/ansible/roles/ludus_bridge_promisq
 BRIDGE_NUM=3 ./configure-bridge.sh
 ```
 
@@ -54,5 +70,5 @@ The playbook runs locally on the host, enables promiscuous mode, sets bridge
 ageing time to `0`, and installs a persistent interface-up hook to reapply those
 settings. The bridge must already exist.
 
-See the [bridge role documentation](ansible/roles/ludus_bridge_promisq/README.md)
+See the [bridge role documentation](https://github.com/dotknewt/ludus-roles/blob/main/ansible/roles/ludus_bridge_promisq/README.md)
 for host prerequisites and the hook retirement procedure.

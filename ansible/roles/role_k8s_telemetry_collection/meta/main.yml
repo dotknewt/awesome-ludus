@@ -1,0 +1,8 @@
+---
+galaxy_info:
+  role_name: role_k8s_telemetry_collection
+  author: dotknewt
+  license: AGPL-3.0-or-later
+dependencies: []
+
+collections: [] # Add any collections needed here
