@@ -68,14 +68,15 @@ The SMTP setting points to localhost; outbound email requires a working mail ser
 
 ## Malcolm packet capture bridge
 
-The `pcap` VM runs `ludus_configure_bridge` before `ludus_install_malcolm`.
-On a single-node Ludus host, the bridge role automatically derives the current
-range bridge as `vmbr{{ 1000 + range_second_octet }}`; no bridge name is
-hardcoded in the automated path. It enables promiscuous mode and sets the
-bridge ageing time to `0`, then installs an ifupdown2 interface-up hook that
-reapplies both settings whenever that range bridge comes up.
+Before deploying Malcolm, configure the host bridge with the ludus-roles bridge
+script documented below; the `pcap` VM does not run bridge configuration. On a
+single-node Ludus host, the script automatically derives the current range
+bridge as `vmbr{{ 1000 + range_second_octet }}`; no bridge name is hardcoded in
+the automated path. It enables promiscuous mode and sets the bridge ageing time
+to `0`, then installs an ifupdown2 interface-up hook that reapplies both settings
+whenever that range bridge comes up.
 
-The role changes the bridge on the Ludus/Proxmox host through one local,
+The script changes the bridge on the Ludus/Proxmox host through one local,
 privilege-escalated execution even though it is assigned to `pcap`. It supports
 single-node Ludus only and does not create bridges, restart networking, or
 configure individual VLANs independently.

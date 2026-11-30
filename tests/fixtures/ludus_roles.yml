@@ -1,4 +1,4 @@
-# from dotknewt/ludus-roles 45e0b2b
+# from dotknewt/ludus-roles 71642b975f3bb29e1a48f7da1b876fe17f845cb2
 dotknewt.atomic_red_team:
   - ansible.windows
 dotknewt.linux_gitlab_ce:

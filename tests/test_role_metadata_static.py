@@ -33,6 +33,18 @@ def _role_include_names(node):
                 yield name
 
 
+def _fixture_role_names():
+    fixture = (
+        yaml.safe_load((ROOT / "tests" / "fixtures" / "ludus_roles.yml").read_text())
+        or {}
+    )
+    return {
+        name.split(".", 1)[1]
+        for name in fixture
+        if isinstance(name, str) and name.startswith("dotknewt.")
+    }
+
+
 class RoleMetadataStaticTests(unittest.TestCase):
     def test_directory_matches_role_name(self):
         for role in role_dirs():
@@ -59,7 +71,7 @@ class RoleMetadataStaticTests(unittest.TestCase):
         self.assertIn("Version 3", license_text)
 
     def test_internal_role_refs_are_prefixed(self):
-        role_names = {role.name for role in role_dirs()}
+        role_names = {role.name for role in role_dirs()} | _fixture_role_names()
         for role in role_dirs():
             meta = yaml.safe_load((role / "meta" / "main.yml").read_text())
             dependencies = meta.get("dependencies", [])

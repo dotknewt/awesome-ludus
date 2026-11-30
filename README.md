@@ -1,6 +1,13 @@
 # Awesome Ludus Source
-Add: `ludus source add https://github.com/dotknewt/awesome-ludus-sauce.git --id awesome-ludus-sauce --force`
-Apply a blueprint: `ludus blueprint apply awesome-ludus-sauce/constructing-defense --target-range condef`
+
+## Quick start
+
+1. Add the roles source: `ludus source add https://github.com/dotknewt/ludus-roles --all`
+2. Add the templates source: `ludus source add https://github.com/dotknewt/ludus-templates --all`
+3. Build the Ludus templates: `ludus templates build`
+4. Add this source: `ludus source add https://github.com/dotknewt/awesome-ludus-sauce.git --id awesome-ludus-sauce --force`
+5. Apply a blueprint: `ludus blueprint apply awesome-ludus-sauce/constructing-defense --target-range condef`
+6. Deploy the range: `ludus range deploy -r condef`
 
 ## Prerequisites: roles source
 
@@ -31,7 +38,10 @@ Blueprints reference templates by their Packer `vm_name` (for example
 `no-windows-server-2022-x64-template`). Ludus does not check that the
 templates exist, so `tests/test_blueprint_templates_static.py` compares the
 blueprints against `tests/fixtures/ludus_templates_names.txt`. Regenerate that
-list when the templates source changes.
+list when the templates source changes. Regenerate
+`tests/fixtures/ludus_roles.yml` and `tests/fixtures/ludus_role_contracts.yml`
+from the `ludus-roles` source when its role catalogue or contracts change, and
+update each fixture header to the source commit SHA.
 
 ## Requirements and role sources
 

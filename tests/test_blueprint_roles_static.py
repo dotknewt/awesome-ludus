@@ -231,7 +231,6 @@ class BlueprintRolesStatic(unittest.TestCase):
                             f"blueprint {blueprint} has non-string role reference "
                             f"{ref!r}"
                         )
-                        continue
                     parts = ref.split(".")
                     self.assertGreaterEqual(
                         len(parts),

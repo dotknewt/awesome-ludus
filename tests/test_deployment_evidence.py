@@ -7,10 +7,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import deployment_evidence as de
 import deployment_evidence_profiles as profiles
+
+ROLE_CONTRACT_FIXTURE = ROOT / "tests/fixtures/ludus_role_contracts.yml"
 
 SHARED_TASK = "splunk_container_logs : Publish the sanitized shared HEC input diagnostic report"
 KUBE_TASK = "splunk_container_logs : Publish the sanitized Kubernetes input diagnostic report"
@@ -99,6 +103,19 @@ class ParserTests(unittest.TestCase):
                 result = self.collect(log, {"hosts": ["host1"], "tasks": [task]})
                 self.assertEqual(result["reports"][0]["profile"], profile)
                 self.assertEqual(result["reports"][0]["report"], report)
+
+    def test_profiles_agree_with_ludus_role_contract_fixture(self):
+        contract = yaml.safe_load(ROLE_CONTRACT_FIXTURE.read_text())
+        self.assertEqual(contract["predicates"]["shared"], list(profiles.PREDICATES["shared"]))
+        self.assertEqual(contract["predicates"]["kubernetes"], list(profiles.PREDICATES["kubernetes"]))
+        self.assertEqual(contract["type_variables"]["shared"], list(profiles.TYPE_VARIABLES["shared"]))
+        self.assertEqual(contract["type_variables"]["kubernetes"], list(profiles.TYPE_VARIABLES["kubernetes"]))
+        self.assertEqual(
+            set(contract["type_codes"].values()) | {contract["evaluation_error"], "other"},
+            profiles.TYPE_CODES,
+        )
+        self.assertEqual(tuple(contract["helm_classifications"]), profiles.HELM_CLASSIFICATIONS)
+        self.assertEqual(contract["profile_tasks"], profiles.PROFILE_TASKS)
 
     def test_invalid_rows_duplicates_unknown_identifiers_and_metadata_types_reject(self):
         report = valid_input_report()
