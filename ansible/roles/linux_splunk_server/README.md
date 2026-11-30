@@ -110,7 +110,7 @@ After any verified restart, process and TCP listener readiness are checked.
 These readiness checks are not authenticated ingestion and do not establish
 searchability. Optional validation sends one identified event with the configured
 token and index and requires both HTTP 200 and parsed HEC JSON code `0`. It proves
-HEC acceptance only—not indexing/searchability, parsing, or end-to-end delivery.
+HEC acceptance only - not indexing/searchability, parsing, or end-to-end delivery.
 Validation is disabled by default because it writes an event.
 
 Check mode performs preflight and reports a plan without creating files,
@@ -140,42 +140,54 @@ ludus:
       splunk_server_admin_password: "ReplaceThisLabPassword!"
 ```
 
-## Sysmon event names app
+## Splunkbase add-ons
 
-The role ships a small search-time Splunk app, `ludus_sysmon_event_names`, and
-copies it to `{{ splunk_server_home }}/etc/apps/`. It adds two fields to Sysmon
-Operational events:
+The role fetches pinned archives from an operator-published source, verifies
+their SHA256 values, and unpacks enabled add-ons into
+`{{ splunk_server_home }}/etc/apps/`.
 
-| Field | Example for `EventCode=1` |
-| --- | --- |
-| `sysmon_event_name` | `ProcessCreate` |
-| `sysmon_event_description` | `Process creation` |
+| Package | App directory | Version | File name | SHA256 | Switch |
+| --- | --- | --- | --- | --- | --- |
+| Splunk Common Information Model | `Splunk_SA_CIM` | `8.8.0` | `splunk_CIM_app.tgz` | `5a3ffb7657a15bb065aacd280296cf74511ad8b6311327bcb1db65c0530c7836` | `splunk_server_cim_enabled` |
+| Splunk Add-on for Microsoft Windows | `Splunk_TA_windows` | `12.0.0` | `splunk-add-on-for-microsoft-windows_1200.spl` | `685971810d9e5dfa0db2b9737feb6aaee07957b79fdd3aef62329c7fdcb49723` | `splunk_server_ta_windows_enabled` |
+| Splunk Add-on for Sysmon | `Splunk_TA_microsoft_sysmon` | `5.0.1` | `splunk-add-on-for-sysmon_501.spl` | `e02c0a5801b714f5be4f570348727c3ba60d2b332d6e810d3ea8f5e568c7fe38` | `splunk_server_ta_sysmon_enabled` |
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `splunk_server_sysmon_event_names_enabled` | `true` | Install and update the app |
+| `splunk_server_addons_dir` | `smb://192.0.2.3/readonlyshare/SplunkApps/` | Anonymous SMB source or an absolute server-local directory |
+| `splunk_server_addons_missing` | `fail` | Fail for missing archives, or warn and skip them with `skip` |
+| `splunk_server_addons_cache_dir` | `/opt/splunk-addons` | Cache for downloaded archives and install markers |
+| `splunk_server_default_search_indexes` | `[main, wineventlog, sysmon]` | Search indexes written to `role_admin` |
 
-The app applies to events whose source or sourcetype is
-`WinEventLog:Microsoft-Windows-Sysmon/Operational` or
-`XmlWinEventLog:Microsoft-Windows-Sysmon/Operational`. A CSV lookup
-(`lookups/sysmon_event_names.csv`, event IDs 1-29 and 255) is keyed on
-`EventCode`. For XML-rendered events the app extracts `EventCode` from
-`<EventID>` itself, so the Splunk Add-on for Sysmon is not required. The lookup
-uses `OUTPUTNEW` and writes no other fields, so it does not overwrite fields
-owned by another add-on. An event ID missing from the CSV gets neither field;
-add a row to the CSV to cover it.
+The default source is the Ludus file share. A missing or unreachable archive
+fails when `splunk_server_addons_missing` is `fail`; `skip` prints a warning
+and continues with available archives. A checksum mismatch always fails.
+Setting an add-on switch to `false` stops management but does not uninstall an
+already-installed app. When the search index list is nonempty, the role sets
+`srchIndexesDefault` to the semicolon-separated list.
 
-Example search:
+### Publishing the archives
 
-```spl
-index=sysmon | stats count by EventCode sysmon_event_name sysmon_event_description
+```text
+# once, as a Ludus admin
+ludus range deploy -t share
+# after downloading the three packages from Splunkbase
+ssh debian@192.0.2.3 mkdir -p /srv/samba/readonlyshare/SplunkApps
+scp splunk_CIM_app.tgz \
+    splunk-add-on-for-microsoft-windows_1200.spl \
+    splunk-add-on-for-sysmon_501.spl \
+    debian@192.0.2.3:/srv/samba/readonlyshare/SplunkApps/
 ```
 
-A changed app file queues the role's existing Splunk restart. Setting the
-switch to `false` stops management only; it does not remove an installed app.
-Evidence is static: file layout, lookup coverage, and task wiring are checked
-by `tests/test_sysmon_event_names_static.py`. Installation, restart, and the
-fields on live events are **not verified**.
+See the [Ludus file share documentation](https://docs.ludus.cloud/docs/using-ludus/file-share#usage).
+The range firewall must allow the Splunk server to reach `192.0.2.3`.
+The archives are Splunk-licensed and are not shipped in this repository.
+The search-default task uses `community.general.ini_file`, so the community.general collection must be available to the Ansible controller; this availability is not verified on a Ludus server.
+
+Evidence is static: catalog values, task wiring, archive absence, and
+documentation are checked by `tests/test_addons_static.py`. SMB fetching,
+installation, restart, checksum behavior, and live search results are
+**not verified**.
 
 ## Role identity and attribution
 

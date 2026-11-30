@@ -1,9 +1,8 @@
 # yaml-language-server: $schema=https://docs.ludus.cloud/schemas/range-config.json
 ---
-# Smallest range that exercises linux_splunk_server and its
-# ludus_sysmon_event_names app install: one Splunk server, no forwarders.
-# It proves installation only; no Sysmon events arrive, so the two fields
-# cannot be seen on events here.
+# Smallest range that exercises linux_splunk_server add-on installation: one
+# Splunk server, no forwarders. Populate the file share first, or set
+# splunk_server_addons_missing: skip to allow missing archives.
 # The role ID is the source-local name, not verified as an installed identity.
 # Confirm it on the target Ludus server before deploying.
 defaults:

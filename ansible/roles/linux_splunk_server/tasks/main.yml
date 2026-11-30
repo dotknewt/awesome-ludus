@@ -150,8 +150,8 @@
   changed_when: splunk_server_create_sysmon_index.rc == 0
   no_log: true
 
-- name: Deliver the Sysmon event names app
-  ansible.builtin.import_tasks: sysmon-event-names.yml
+- name: Manage Splunkbase add-ons and search defaults
+  ansible.builtin.import_tasks: addons.yml
 
 - name: Copy license file if provided
   ansible.builtin.copy:

@@ -34,8 +34,17 @@ platform-specific to preserve existing initialization behavior.
 | `splunk_forwarder_download_token` | empty | Optional Windows download token |
 | `splunk_forwarder_install_dir` | `C:\Program Files\SplunkUniversalForwarder` | Windows installation path |
 | `splunk_forwarder_deployment_server` | empty | Optional Windows deployment server |
+| `splunk_forwarder_render_xml` | `true` | Enable XML rendering for Windows Event Log inputs |
 | `splunk_forwarder_inputs` | Security, System, Application | Windows input stanzas |
 | `splunk_forwarder_start_service` | `true` | Windows service behavior |
+
+Each Windows input may optionally set `renderXml` (a boolean) and `source` (a
+string). Event Log inputs whose effective `renderXml` is true receive
+`renderXml = true` and an XML source based on the channel; an explicit `source`
+wins. Non-event-log inputs are unchanged unless they provide an explicit
+`source`. XML is what the Splunk Add-ons for Windows and Sysmon on the server
+expect, so events change from classic text to XML. Runtime output is not
+verified.
 
 The paired server role uses `splunk_server_*` for server-only settings, such as
 `splunk_server_admin_user`, `splunk_server_admin_password`,
@@ -105,7 +114,6 @@ ludus:
           index: winlogs
         - name: "WinEventLog://Microsoft-Windows-Sysmon/Operational"
           index: sysmon
-          sourcetype: "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
 ```
 
 Windows behavior retained from the standalone implementation includes

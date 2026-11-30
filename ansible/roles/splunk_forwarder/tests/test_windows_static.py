@@ -3,6 +3,7 @@
 from pathlib import Path
 import unittest
 
+from jinja2 import Environment
 import yaml
 
 
@@ -140,6 +141,101 @@ class WindowsForwarderStaticContract(unittest.TestCase):
                          "windows-outputs.conf.j2")
         self.assertTrue(any(task.get("name") == "Restart SplunkForwarder"
                             and "ansible.windows.win_service" in task for task in self.handler))
+
+
+    def _render_inputs(self, inputs, render_xml=True):
+        template = Environment(trim_blocks=True).from_string(self.inputs_template)
+        return template.render(
+            ansible_hostname="windows-forwarder",
+            splunk_forwarder_inputs=inputs,
+            splunk_forwarder_render_xml=render_xml,
+        )
+
+    def test_xml_defaults_render_xml_event_log_source(self):
+        rendered = self._render_inputs(
+            [
+                {"name": "WinEventLog://Microsoft-Windows-Sysmon/Operational"},
+            ]
+        )
+        self.assertIn("[WinEventLog://Microsoft-Windows-Sysmon/Operational]", rendered)
+        self.assertIn("renderXml = true", rendered)
+        self.assertIn(
+            "source = XmlWinEventLog:Microsoft-Windows-Sysmon/Operational", rendered
+        )
+
+    def test_per_input_xml_false_suppresses_xml_lines(self):
+        rendered = self._render_inputs(
+            [
+                {
+                    "name": "WinEventLog://Microsoft-Windows-Sysmon/Operational",
+                    "renderXml": False,
+                },
+            ]
+        )
+        self.assertNotIn("renderXml =", rendered)
+        self.assertNotIn("source =", rendered)
+
+    def test_per_input_xml_true_overrides_role_default(self):
+        rendered = self._render_inputs(
+            [
+                {"name": "WinEventLog://Security", "renderXml": True},
+            ],
+            render_xml=False,
+        )
+        self.assertIn("renderXml = true", rendered)
+        self.assertIn("source = XmlWinEventLog:Security", rendered)
+
+    def test_explicit_source_wins_for_xml_input(self):
+        rendered = self._render_inputs(
+            [
+                {"name": "WinEventLog://Security", "source": "custom"},
+            ]
+        )
+        self.assertIn("renderXml = true", rendered)
+        self.assertIn("source = custom", rendered)
+        self.assertNotIn("source = XmlWinEventLog:Security", rendered)
+
+    def test_non_event_log_does_not_receive_xml_lines(self):
+        rendered = self._render_inputs(
+            [
+                {"name": r"monitor://C:\logs\app.log"},
+            ]
+        )
+        self.assertNotIn("renderXml =", rendered)
+        self.assertNotIn("source =", rendered)
+
+    def test_existing_input_fields_continue_to_render(self):
+        rendered = self._render_inputs(
+            [
+                {
+                    "name": "monitor://C:\\logs\\app.log",
+                    "index": "main",
+                    "sourcetype": "app:log",
+                },
+            ]
+        )
+        self.assertIn("index = main", rendered)
+        self.assertIn("sourcetype = app:log", rendered)
+
+    def test_xml_default_and_validation_assertion_are_present_in_order(self):
+        self.assertIs(self.defaults.get("splunk_forwarder_render_xml"), True)
+        license_gate = next(
+            index
+            for index, task in enumerate(self.tasks)
+            if "splunk_accept_license"
+            in str(task.get("ansible.builtin.assert", {}).get("that", []))
+        )
+        xml_validation = next(
+            index
+            for index, task in enumerate(self.tasks)
+            if "splunk_forwarder_render_xml"
+            in str(task.get("ansible.builtin.assert", {}).get("that", []))
+        )
+        self.assertEqual(license_gate, 0)
+        self.assertEqual(xml_validation, license_gate + 1)
+        validation_text = str(self.tasks[xml_validation]["ansible.builtin.assert"])
+        self.assertIn("boolean", validation_text)
+        self.assertIn("renderXml", validation_text)
 
 
 if __name__ == "__main__":

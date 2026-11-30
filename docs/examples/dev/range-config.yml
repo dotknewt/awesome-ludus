@@ -108,7 +108,6 @@ ludus:
           index: wineventlog
         - name: WinEventLog://Microsoft-Windows-Sysmon/Operational
           index: sysmon
-          sourcetype: XmlWinEventLog:Microsoft-Windows-Sysmon/Operational
 
 router:
   template: no-debian-13.5-x64-server-template

@@ -31,6 +31,7 @@ splunk_forwarder_download_token: ""
 splunk_forwarder_install_dir: 'C:\Program Files\SplunkUniversalForwarder'
 splunk_forwarder_deployment_server: ""
 splunk_forwarder_windows_admin_password: "Changeme1!"
+splunk_forwarder_render_xml: true
 splunk_forwarder_inputs:
   - name: "WinEventLog://Security"
   - name: "WinEventLog://System"

@@ -6,6 +6,24 @@
       - splunk_accept_license
     fail_msg: Set splunk_accept_license to true before installing or configuring the Windows forwarder.
 
+- name: Validate XML rendering settings
+  ansible.builtin.assert:
+    that:
+      - splunk_forwarder_render_xml is boolean
+      - >-
+        (splunk_forwarder_inputs | selectattr('renderXml', 'defined') | list | length)
+        ==
+        (splunk_forwarder_inputs | selectattr('renderXml', 'defined')
+        | map(attribute='renderXml') | map('type_debug')
+        | select('equalto', 'bool') | list | length)
+    fail_msg: >-
+      splunk_forwarder_render_xml={{ splunk_forwarder_render_xml }}
+      ({{ splunk_forwarder_render_xml | type_debug }}); per-input renderXml
+      values={{ splunk_forwarder_inputs | selectattr('renderXml', 'defined')
+      | map(attribute='renderXml') | list }}
+      types={{ splunk_forwarder_inputs | selectattr('renderXml', 'defined')
+      | map(attribute='renderXml') | map('type_debug') | list }}
+
 - name: Set Splunk UF package filename  # noqa: var-naming[no-role-prefix]
   ansible.builtin.set_fact:
     splunk_forwarder_package: "splunkforwarder-{{ splunk_version }}-{{ splunk_build }}-windows-x64.msi"
