@@ -8,7 +8,6 @@ collections:
 
 roles:
   - name: dotknewt.atomic_red_team
-  - name: dotknewt.atomic_red_team
   - name: dotknewt.linux_logging
   - name: dotknewt.linux_splunk_server
   - name: dotknewt.ludus_install_malcolm
