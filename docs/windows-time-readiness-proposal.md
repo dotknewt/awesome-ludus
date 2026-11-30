@@ -57,6 +57,7 @@ checks do not establish runtime behavior or deployment readiness.
 
 ## Next step
 
-Investigate `templates/no-windows-11-22h2-x64-enterprise/` for clock, timezone,
+Investigate `templates/no-windows-11-22h2-x64-enterprise/` in
+[dotknewt/ludus-templates](https://github.com/dotknewt/ludus-templates) for clock, timezone,
 W32Time, virtualization, provisioning, and shutdown settings before deciding
 whether this proposal should be implemented or revised.

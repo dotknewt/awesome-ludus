@@ -2,6 +2,23 @@
 Add: `ludus source add https://github.com/dotknewt/awesome-ludus-sauce.git --id awesome-ludus-sauce --force` 
 Apply a blueprint: `ludus blueprint apply awesome-ludus-sauce/constructing-defense --target-range condef`
 
+## Prerequisites: templates source
+
+The Packer templates live in a separate templates-only source,
+[dotknewt/ludus-templates](https://github.com/dotknewt/ludus-templates).
+Register it and build the templates before you deploy a blueprint:
+
+```sh
+ludus source add https://github.com/dotknewt/ludus-templates --all
+ludus templates build
+```
+
+Blueprints reference templates by their Packer `vm_name` (for example
+`no-windows-server-2022-x64-template`). Ludus does not check that the
+templates exist, so `tests/test_blueprint_templates_static.py` compares the
+blueprints against `tests/fixtures/ludus_templates_names.txt`. Regenerate that
+list when the templates source changes.
+
 ## Submodule checklist
 
 When adding an upstream Ansible role:
