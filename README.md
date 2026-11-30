@@ -55,11 +55,11 @@ When adding an upstream Ansible role:
 ## Configure the host packet capture bridge
 
 Once the range bridge exists, use the
-[bridge role guide](https://github.com/dotknewt/ludus-roles)
+[bridge role guide](https://github.com/dotknewt/ludus-roles/blob/main/ansible/roles/ludus_bridge_promisq/README.md)
 to run its wrapper **on the single-node Ludus/Proxmox host**, with Ansible installed:
 
 ```sh
-cd /path/to/ludus-roles
+cd /path/to/ludus-roles/ansible/roles/ludus_bridge_promisq
 BRIDGE_NUM=3 ./configure-bridge.sh
 ```
 
@@ -69,5 +69,5 @@ The playbook runs locally on the host, enables promiscuous mode, sets bridge
 ageing time to `0`, and installs a persistent interface-up hook to reapply those
 settings. The bridge must already exist.
 
-See the [bridge role documentation](https://github.com/dotknewt/ludus-roles)
+See the [bridge role documentation](https://github.com/dotknewt/ludus-roles/blob/main/ansible/roles/ludus_bridge_promisq/README.md)
 for host prerequisites and the hook retirement procedure.

@@ -20,7 +20,7 @@ versioning explicit.
 
 ## Evidence and current inventory
 
-Research in October 2026 reviewed the repository and current official Ludus documentation. Current inventory: **27 role directories** (4 Git submodules and 23 ordinary directories); the existing collection is an additional submodule; **20 template directories**. All 23 ordinary roles have metadata, with mixed authorship/provenance. Metadata does not establish ownership or redistribution rights. The 4 role submodules and the 23 ordinary directories are candidates to assess, not an approved publication list. No `.github` directory was found during evaluation. Inventory and ownership must be rechecked before execution.
+**Pre-split history:** Research in October 2026 reviewed the repository and current official Ludus documentation. Current inventory: **27 role directories** (4 Git submodules and 23 ordinary directories); the existing collection is an additional submodule; **20 template directories**. All 23 ordinary roles have metadata, with mixed authorship/provenance. Metadata does not establish ownership or redistribution rights. The 4 role submodules and the 23 ordinary directories are candidates to assess, not an approved publication list. No `.github` directory was found during evaluation. Inventory and ownership must be rechecked before execution.
 
 After cutover, the source inventory is nine vendored `dotknewt.role_*` roles
 under `ansible/roles/`; the reusable roles are supplied by
@@ -32,7 +32,7 @@ blueprint requirements file remain the dependency contract.
 
 ### Confirmed official contracts (not target-version runtime evidence)
 
-- A source has root `source.yml` and documented asset directories for templates, roles, collections, and blueprints. Sources can be templates-only. Git-backed sources are recursively cloned; source-local asset directories may be submodules.
+- A source has root `source.yml` and documented asset directories such as `templates/<name>/`, `ansible/roles/<name>/`, `ansible/collections/<dir>/`, and `blueprints/<id>/`. Sources can be templates-only. Git-backed sources are recursively cloned; source-local asset directories may be submodules.
 - Roles referenced by a blueprint must be in its requirements or supplied as source-local roles. These are alternative paths for the same role identity, not a reason to duplicate the same role in both. Source-local roles are selected/installed through source workflows; merely placing them in a source is not an installation guarantee. Collections have analogous dependency requirements.
 - Manual local role installation uses the directory passed to `ludus ansible role add -d`; its directory name determines installed/listed identity. Off-Galaxy role requirements document `name`, `src`, and `version`. Current docs show a tag example but do not establish raw commit-SHA acceptance as role `version`, nor a separate installed-name field.
 - A separate templates-only source uses root `source.yml` and `templates/<name>/`. It must be registered separately (unless a deliberate aggregate layout is selected); registering templates does not build them, and blueprints do not implicitly register unrelated sources. Mounting a whole templates source beneath the aggregator's `templates/` risks `templates/templates/<name>/`; nested-source discovery is not established.

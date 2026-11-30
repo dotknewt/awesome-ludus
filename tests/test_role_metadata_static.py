@@ -2,7 +2,7 @@ import unittest
 
 import yaml
 
-from rolelib import galaxy_info, role_dirs
+from rolelib import ROOT, galaxy_info, role_dirs
 
 
 def _walk_yaml(node):
@@ -50,6 +50,13 @@ class RoleMetadataStaticTests(unittest.TestCase):
         for role in role_dirs():
             with self.subTest(role=role.name):
                 self.assertEqual(list(role.glob("LICENSE*")), [])
+
+    def test_root_license_is_agpl(self):
+        license_path = ROOT / "LICENSE"
+        self.assertTrue(license_path.is_file())
+        license_text = license_path.read_text(encoding="utf-8")
+        self.assertIn("GNU AFFERO GENERAL PUBLIC LICENSE", license_text)
+        self.assertIn("Version 3", license_text)
 
     def test_internal_role_refs_are_prefixed(self):
         role_names = {role.name for role in role_dirs()}

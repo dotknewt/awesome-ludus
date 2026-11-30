@@ -74,11 +74,11 @@ single-node Ludus only and does not create bridges, restart networking, or
 configure individual VLANs independently.
 
 To apply or reapply these settings directly on the host once the range bridge
-exists, follow the [bridge role guide](https://github.com/dotknewt/ludus-roles)
+exists, follow the [bridge role guide](https://github.com/dotknewt/ludus-roles/blob/main/ansible/roles/ludus_bridge_promisq/README.md)
 and run its wrapper **on the single-node Ludus/Proxmox host**, with Ansible installed:
 
 ```sh
-cd /path/to/ludus-roles
+cd /path/to/ludus-roles/ansible/roles/ludus_bridge_promisq
 BRIDGE_NUM=3 ./configure-bridge.sh
 ```
 
@@ -89,7 +89,7 @@ The playbook runs locally on the host and requires the bridge to already exist.
 Removing the role or deleting this blueprint's range does not remove its
 persistent host hook. Before deleting the range or reusing its numeric
 allocation, follow the bridge role's exact
-[retirement procedure](https://github.com/dotknewt/ludus-roles#retiring-a-range-or-this-role).
+[retirement procedure](https://github.com/dotknewt/ludus-roles/blob/main/ansible/roles/ludus_bridge_promisq/README.md#retiring-a-range-or-this-role).
 
 ## Credentials
 

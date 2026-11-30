@@ -6,7 +6,7 @@ Use this policy when creating or reviewing Ludus source content, blueprints, ran
 
 - A source is a versioned bundle of blueprints, Packer templates, and Ansible roles/collections. Keep reusable implementation there; a source may also contain no blueprints when it only distributes roles or templates.
 - A blueprint bundles a range config with dependency information. A range config describes the lab topology and the roles, templates, and inputs used by its VMs. Keep lab-specific topology, VM names, and values in the blueprint/range configuration—not hidden inside generally reusable roles.
-- Use the documented files: source metadata in root `source.yml`; each source blueprint has `blueprint.yml` metadata and `range-config.yml` topology, with `requirements.yml` for Galaxy roles, collections, or subscription roles. Declare dependencies there using the version policy below, or provide source-local roles and collections in the source's standard directories. Do not copy large schemas into examples; link to the official schema and check it for valid fields and types.
+- Use the documented files: source metadata in root `source.yml`; each source blueprint has `blueprint.yml` metadata and `range-config.yml` topology, with `requirements.yml` for Galaxy roles, collections, or subscription roles. Declare dependencies there using the version policy below, or provide source-local roles under `ansible/roles/` and collections under `ansible/collections/`. Do not copy large schemas into examples; link to the official schema and check it for valid fields and types.
 - Treat source content as executable code on the Ludus host; review it before installation and prefer an immutable source ref when appropriate.
 
 ## Compatibility checklist

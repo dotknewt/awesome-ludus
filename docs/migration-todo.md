@@ -17,9 +17,9 @@ All tasks below are **proposed and unchecked**. Update status only when the defi
 MIG-001 through MIG-004 are superseded for this work by the approved
 roles-only source decision in [migration-plan.md](migration-plan.md). The local
 cutover keeps the nine blueprint-specific `role_*` roles in awesome-ludus and
-provides reusable roles from `dotknewt/ludus-roles`; requirements and identity
-evidence are recorded in the Task 6 report. Publication, target-version
-compatibility, and live verification remain separate gates.
+provides reusable roles from `dotknewt/ludus-roles`; the source README and
+approved design define the dependency and identity outcomes. Publication,
+target-version compatibility, and live verification remain separate gates.
 
 ## Tasks
 

@@ -60,8 +60,7 @@ ludus:
 
 ## License
 
-[//]: # (If you change the License type, be sure to change the actual LICENSE file as well)
-GPLv3
+AGPL-3.0-or-later; see the repository [LICENSE](../../../LICENSE).
 
 ## Author Information
 
