@@ -1,4 +1,4 @@
-# Template names (Packer vm_name) provided by dotknewt/ludus-templates 8183b94768e9297116916b0225aa35586127d9c0
+# Template names (Packer vm_name) provided by dotknewt/ludus-templates templates/ tree 98952e8dc85cc13fe4458e705af9517eab6d8f7e (commit d0d036f)
 no-commando-vm-template
 no-debian-13-x64-server-template
 no-flare-vm-template

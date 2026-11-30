@@ -39,7 +39,10 @@ graph TB
 | pcap    | no-debian-13.5-x64-server-template         | .17  | Malcolm network monitoring (64 GB RAM)         |
 | gitlab  | debian-12-x64-server-template             | .18  | GitLab CE (8 GB RAM, 4 CPUs)                   |
 
-All templates are stock Ludus built-ins — this source ships no Packer templates.
+Templates not built into Ludus come from the separate
+[dotknewt/ludus-templates](https://github.com/dotknewt/ludus-templates) source;
+see [Prerequisites: templates source](../../README.md#prerequisites-templates-source).
+The range config is authoritative for template names.
 
 ## GitLab CE
 
