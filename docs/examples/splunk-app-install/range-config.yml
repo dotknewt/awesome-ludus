@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://docs.ludus.cloud/schemas/range-config.json
+---
+# Smallest range that exercises linux_splunk_server and its
+# ludus_sysmon_event_names app install: one Splunk server, no forwarders.
+# It proves installation only; no Sysmon events arrive, so the two fields
+# cannot be seen on events here.
+# The role ID is the source-local name, not verified as an installed identity.
+# Confirm it on the target Ludus server before deploying.
+defaults:
+  snapshot_with_RAM: true
+  stale_hours: 0
+  timezone: Europe/Oslo
+
+router:
+  template: no-debian-13.5-x64-server-template
+  vm_name: "{{ range_id }}-router"
+  hostname: "{{ range_id }}-router"
+
+ludus:
+  - vm_name: "{{ range_id }}-splunk"
+    hostname: "{{ range_id }}-splunk"
+    template: no-debian-13.5-x64-server-template
+    linux: true
+    cpus: 4
+    ram_gb: 8
+    vlan: 10
+    ip_last_octet: 10
+    roles:
+      - linux_splunk_server
+    role_vars:
+      splunk_accept_license: true
