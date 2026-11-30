@@ -13,3 +13,5 @@ collections:
 roles:
   - name: badsectorlabs.ludus_adcs
     src: https://github.com/badsectorlabs/ludus_adcs
+  - name: badsectorlabs.ludus_windows_utils
+    src: https://github.com/badsectorlabs/ludus_windows_utils
