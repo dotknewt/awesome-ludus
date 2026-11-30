@@ -1,7 +1,0 @@
----
-- name: Configure the Ludus range bridge
-  hosts: localhost
-  connection: local
-  gather_facts: false
-  roles:
-    - role: "{{ playbook_dir }}"

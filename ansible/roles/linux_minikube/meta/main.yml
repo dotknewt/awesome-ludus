@@ -1,6 +1,0 @@
----
-galaxy_info:
-  role_name: ludus_install_minikube
-  author: dotknewt
-dependencies:
-  - role: linux_install_docker
