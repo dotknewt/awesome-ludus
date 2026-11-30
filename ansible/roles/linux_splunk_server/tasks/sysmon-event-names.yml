@@ -1,0 +1,13 @@
+---
+# Static search-time app: a lookup that adds sysmon_event_name and
+# sysmon_event_description to Sysmon Operational events.
+- name: Install the Sysmon event names app
+  ansible.builtin.copy:
+    src: apps/ludus_sysmon_event_names
+    dest: "{{ splunk_server_home }}/etc/apps/"
+    owner: root
+    group: root
+    directory_mode: '0755'
+    mode: '0644'
+  when: splunk_server_sysmon_event_names_enabled
+  notify: Restart Splunk

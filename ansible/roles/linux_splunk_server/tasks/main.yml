@@ -150,6 +150,9 @@
   changed_when: splunk_server_create_sysmon_index.rc == 0
   no_log: true
 
+- name: Deliver the Sysmon event names app
+  ansible.builtin.import_tasks: sysmon-event-names.yml
+
 - name: Copy license file if provided
   ansible.builtin.copy:
     src: "{{ splunk_server_license_file }}"

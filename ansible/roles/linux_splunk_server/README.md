@@ -140,6 +140,43 @@ ludus:
       splunk_server_admin_password: "ReplaceThisLabPassword!"
 ```
 
+## Sysmon event names app
+
+The role ships a small search-time Splunk app, `ludus_sysmon_event_names`, and
+copies it to `{{ splunk_server_home }}/etc/apps/`. It adds two fields to Sysmon
+Operational events:
+
+| Field | Example for `EventCode=1` |
+| --- | --- |
+| `sysmon_event_name` | `ProcessCreate` |
+| `sysmon_event_description` | `Process creation` |
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `splunk_server_sysmon_event_names_enabled` | `true` | Install and update the app |
+
+The app applies to events whose source or sourcetype is
+`WinEventLog:Microsoft-Windows-Sysmon/Operational` or
+`XmlWinEventLog:Microsoft-Windows-Sysmon/Operational`. A CSV lookup
+(`lookups/sysmon_event_names.csv`, event IDs 1-29 and 255) is keyed on
+`EventCode`. For XML-rendered events the app extracts `EventCode` from
+`<EventID>` itself, so the Splunk Add-on for Sysmon is not required. The lookup
+uses `OUTPUTNEW` and writes no other fields, so it does not overwrite fields
+owned by another add-on. An event ID missing from the CSV gets neither field;
+add a row to the CSV to cover it.
+
+Example search:
+
+```spl
+index=sysmon | stats count by EventCode sysmon_event_name sysmon_event_description
+```
+
+A changed app file queues the role's existing Splunk restart. Setting the
+switch to `false` stops management only; it does not remove an installed app.
+Evidence is static: file layout, lookup coverage, and task wiring are checked
+by `tests/test_sysmon_event_names_static.py`. Installation, restart, and the
+fields on live events are **not verified**.
+
 ## Role identity and attribution
 
 The source-local canonical identity is `linux_splunk_server`, matching both

@@ -34,3 +34,7 @@ splunk_server_hec_default_index: ""  # noqa: var-naming[no-role-prefix]
 splunk_server_hec_validation_endpoint: ""  # noqa: var-naming[no-role-prefix]
 splunk_server_hec_validate_certs: true  # noqa: var-naming[no-role-prefix]
 splunk_server_hec_ca_path: ""  # noqa: var-naming[no-role-prefix]
+
+# Search-time app that names and describes Sysmon events. False stops
+# management; it does not remove an installed app.
+splunk_server_sysmon_event_names_enabled: true  # noqa: var-naming[no-role-prefix]

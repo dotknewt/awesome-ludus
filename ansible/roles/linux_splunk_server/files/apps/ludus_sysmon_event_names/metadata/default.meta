@@ -1,0 +1,4 @@
+# Share the lookup and props with every app so searches run anywhere see the fields.
+[]
+access = read : [ * ], write : [ admin ]
+export = system
