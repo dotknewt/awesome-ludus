@@ -198,7 +198,7 @@ ludus:
         - splunkfwd
 
 router:
-  template: no-debian-13.5-x64-server-template
+  template: debian-13-x64-no-server-template
   vm_name: '{{ range_id }}-router'
   hostname: '{{ range_id }}-router'
   ram_gb: 2
