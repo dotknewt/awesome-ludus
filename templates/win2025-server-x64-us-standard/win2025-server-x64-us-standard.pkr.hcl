@@ -1,6 +1,16 @@
+variable "description" {
+  type    = string
+  default = "Windows Server 2025 (x64) Standard with GUI."
+}
+
+variable "icon_path" {
+  type    = string
+  default = "icon.png"
+}
+
 variable "iso_checksum" {
   type    = string
-  default = "sha256:d0ef4502e350e3c6c53c15b1b3020d38a5ded011bf04998e950720ac8579b23d"
+  default = "sha256:7b052573ba7894c9924e3e87ba732ccd354d18cb75a883efa9b900ea125bfd51"
 }
 
 variable "os" {
@@ -10,7 +20,7 @@ variable "os" {
 
 variable "iso_url" {
   type    = string
-  default = "https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/26100.1742.240906-0331.ge_release_svc_refresh_SERVER_EVAL_x64FRE_en-us.iso"
+  default = "https://software-static.download.prss.microsoft.com/dbazure/998969d5-f34g-4e03-ac9d-1f9786c66749/26100.32230.260111-0550.lt_release_svc_refresh_SERVER_EVAL_x64FRE_en-us.iso"
 }
 
 variable "vm_cpu_cores" {
@@ -30,7 +40,7 @@ variable "vm_memory" {
 
 variable "vm_name" {
   type    = string
-  default = "windows-server-2025-x64-tpm-us-template"
+  default = "win2025-server-x64-us-standard-template"
 }
 
 variable "winrm_password" {
@@ -84,7 +94,7 @@ locals {
   template_description = "Windows Server 2025 64-bit template built ${legacy_isotime("2006-01-02 03:04:05")} username:password => localuser:password"
 }
 
-source "proxmox-iso" "windows-server-2025-x64-tpm-us" {
+source "proxmox-iso" "win2025-server-x64" {
   # Hit the "Press any key to boot from CD ROM"
   boot_wait = "-1s" # To set boot_wait to 0s, use a negative number, such as "-1s"
   boot_command = [  # 120 seconds of enters to cover all different speeds of disks as windows boots
@@ -125,8 +135,8 @@ source "proxmox-iso" "windows-server-2025-x64-tpm-us" {
   additional_iso_files {
     type              = "sata"
     index             = "4"
-    iso_checksum      = "sha256:303f7ae40dad495d6ae474fdc571df58958a4dbc5c37a522d80f9a203867949d"
-    iso_url           = "https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-0.1.302-1/virtio-win-0.1.302.iso"
+    iso_checksum      = "sha256:bbe6166ad86a490caefad438fef8aa494926cb0a1b37fa1212925cfd81656429"
+    iso_url           = "https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-0.1.271-1/virtio-win.iso"
     iso_storage_pool  = "${var.iso_storage_pool}"
     #iso_download_pve  = true
     unmount           = true
@@ -139,10 +149,10 @@ source "proxmox-iso" "windows-server-2025-x64-tpm-us" {
     pre_enrolled_keys = true
     efi_type          = "4m"
   }
-  tpm_config {
-    tpm_storage_pool = "${var.proxmox_storage_pool}"
-    tpm_version      = "v2.0"
-  }
+#  tpm_config {
+#    tpm_storage_pool = "${var.proxmox_storage_pool}"
+#    tpm_version      = "v2.0"
+#  }
   # End Win11 required option
 
   communicator    = "winrm"
@@ -180,7 +190,7 @@ source "proxmox-iso" "windows-server-2025-x64-tpm-us" {
 }
 
 build {
-  sources = ["source.proxmox-iso.windows-server-2025-x64-tpm-us"]
+  sources = ["source.proxmox-iso.win2025-server-x64"]
 
   provisioner "ansible" {
     playbook_file = "ansible/windows_update_security_updates.yml"
@@ -200,10 +210,6 @@ build {
 
   provisioner "powershell" {
     scripts = ["scripts/disable-hibernate.ps1"]
-  }
-
-  provisioner "powershell" {
-    scripts = ["scripts/optimize-assemblies.ps1"]
   }
 
 }

@@ -71,7 +71,7 @@ ludus:
     hostname: '{{ range_id }}-dc'
     template: no-windows-server-2022-x64-template
     windows:
-      sysprep: true
+      sysprep: false
       gpos:
         - anon_share_access
       autologon_user: domainadmin
@@ -116,7 +116,7 @@ ludus:
     ram_gb: 4
     cpus: 2
     windows:
-      sysprep: true
+      sysprep: false
       autologon_user: domainadmin
       autologon_password: "Temp1234!!"
     domain:
@@ -155,7 +155,7 @@ ludus:
     ram_gb: 8
     cpus: 2
     windows:
-      sysprep: true
+      sysprep: false
       autologon_user: domainadmin
       autologon_password: "Temp1234!!"
     domain:
@@ -196,6 +196,16 @@ ludus:
     role_vars:
       ludus_linux_logging_read_users:
         - splunkfwd
+
+  - vm_name: "{{ range_id }}-commando"
+    hostname: "{{ range_id }}-commando"
+    template: no-commando-vm-template
+    vlan: 10
+    ip_last_octet: 202
+    ram_gb: 16
+    cpus: 6
+    windows:
+      sysprep: false
 
 router:
   template: no-debian-13.5-x64-server-template

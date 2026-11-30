@@ -55,7 +55,7 @@
             <SetupUILanguage>
                 <UILanguage>en-US</UILanguage>
             </SetupUILanguage>
-            <InputLocale>en-US</InputLocale>
+            <InputLocale>0409:00000414</InputLocale>
             <SystemLocale>en-US</SystemLocale>
             <UILanguage>en-US</UILanguage>
             <UserLocale>en-US</UserLocale>
@@ -124,7 +124,11 @@
                     <InstallToAvailablePartition>false</InstallToAvailablePartition>
                     <InstallFrom>
                         <MetaData wcm:action="add">
-                            <!-- Name doesn't work on win11? -->
+                            <!-- Windows Server 2025 ISO.                            -->
+                            <!--  Index 1 : Windows Server 2025 Standard Core        -->
+                            <!--  Index 2 : Windows Server 2025 Standard Gui         -->
+                            <!--  Index 3 : Windows Server 2025 Datacenter Core      -->
+                            <!--  Index 4 : Windows Server 2025 Datacenter Gui       -->
                             <Key>/IMAGE/INDEX</Key> 
                             <Value>2</Value>
                         </MetaData>
@@ -150,7 +154,7 @@
         </component>
         <!-- End server specific settings -->
         <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-            <ComputerName>WIN25-SRV-TPM</ComputerName>
+            <ComputerName>WIN25-SRV-US</ComputerName>
             <TimeZone>Europe Standard Time</TimeZone>
         </component>
         <component name="Microsoft-Windows-TerminalServices-LocalSessionManager" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -169,7 +173,7 @@
             <UserAuthentication>0</UserAuthentication>
         </component>
         <component name="Microsoft-Windows-International-Core" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-            <InputLocale>en-US</InputLocale>
+            <InputLocale>0409:00000414</InputLocale>
             <SystemLocale>en-US</SystemLocale>
             <UILanguage>en-US</UILanguage>
             <UserLocale>en-US</UserLocale>
@@ -201,6 +205,11 @@
                 <SynchronousCommand wcm:action="add">
                     <Order>3</Order>
                     <CommandLine>powershell -NoProfile -ExecutionPolicy Bypass E:\windows-common-setup.ps1</CommandLine>
+                </SynchronousCommand>
+                <SynchronousCommand wcm:action="add">
+                    <Order>4</Order>
+                    <CommandLine>powershell -NoProfile -ExecutionPolicy Bypass -Command "Set-WinUserLanguageList -LanguageList (New-WinUserLanguageList en-US | ForEach-Object { $_.InputMethodTips.Clear(); $_.InputMethodTips.Add('0409:00000414'); $_ }) -Force; Set-WinDefaultInputMethodOverride -InputTip '0409:00000414'; Copy-UserInternationalSettingsToSystem -WelcomeScreen $true -NewUser $true"</CommandLine>
+                    <Description>Apply NO keyboard to current user, welcome screen and new users (display stays en-US)</Description>
                 </SynchronousCommand>
                 <!-- <SynchronousCommand wcm:action="add">
                     <Order>3</Order>
@@ -242,7 +251,7 @@
             <TimeZone>Europe Standard Time</TimeZone>
         </component>
         <component name="Microsoft-Windows-International-Core" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-            <InputLocale>en-US</InputLocale>
+            <InputLocale>0409:00000414</InputLocale>
             <SystemLocale>en-US</SystemLocale>
             <UILanguage>en-US</UILanguage>
             <UserLocale>en-US</UserLocale>
