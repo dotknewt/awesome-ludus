@@ -33,24 +33,15 @@ templates exist, so `tests/test_blueprint_templates_static.py` compares the
 blueprints against `tests/fixtures/ludus_templates_names.txt`. Regenerate that
 list when the templates source changes.
 
-## Submodule checklist
+## Requirements and role sources
 
-When adding an upstream Ansible role:
-
-- [ ] Inspect the destination for existing files. If it is an empty directory,
-  remove it with `rmdir` before adding the submodule.
-- [ ] Register the submodule:
-  `git submodule add <repository-url> ansible/roles/<role-name>`.
-  Editing `.gitmodules` alone does not register a submodule.
-- [ ] Run `git ls-files --stage ansible/roles/<role-name>` and confirm the entry
-  has mode `160000`. Its commit must match
-  `git -C ansible/roles/<role-name> rev-parse HEAD`.
-- [ ] Run `git submodule update --init --recursive`, then
-  `git submodule status --recursive`. Confirm there are no `-` (uninitialized),
-  `+` (commit mismatch), or `U` (conflict) prefixes.
-- [ ] Include both `.gitmodules` and the pinned submodule entry in the parent
-  repository commit. Ensure the pinned commit is available from the upstream
-  repository so other clones can initialize it.
+- Declare upstream Ansible roles and collections in each blueprint's
+  `requirements.yml`. Do not add a role version; see
+  `docs/instructions/ludus-authoring.md`. Off-Galaxy roles must include `src`.
+- Reusable `dotknewt.*` roles are supplied by the standalone `ludus-roles`
+  source.
+- Blueprint-specific roles belong in `ansible/roles/` and must include
+  `meta/version.yml`.
 
 ## Configure the host packet capture bridge
 

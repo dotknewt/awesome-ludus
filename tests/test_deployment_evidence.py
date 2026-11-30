@@ -22,7 +22,6 @@ def status(state="SUCCESS", deployment="2026-10-25T11:03:55.13Z", range_id="r1")
     return {"rangeID": range_id, "lastDeployment": deployment, "rangeState": state, "private": "STATUS-CANARY"}
 
 
-
 def valid_input_report(kubernetes=False):
     catalogue = "kubernetes" if kubernetes else "shared"
     names = profiles.PREDICATES[catalogue]
