@@ -116,7 +116,9 @@ ludus:
     ram_gb: 8
     cpus: 4
     windows:
-      sysprep: false
+      # Same template as the DC: without sysprep both share a machine SID and
+      # Server 2025 rejects the domain join.
+      sysprep: true
       autologon_user: domainadmin
       autologon_password: "Temp1234!!"
     domain:
