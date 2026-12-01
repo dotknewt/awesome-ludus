@@ -127,10 +127,8 @@ ludus:
       - dotknewt.splunk_forwarder
       - badsectorlabs.ludus_adcs
     role_vars:
-      ludus_adcs_domain: evil.internal
-      ludus_adcs_ca_host: "{{ range_id }}-adcs"
-      ludus_adcs_domain_username: "evil.internal\\domainadmin"
-      ludus_adcs_domain_password: "Temp1234!!"
+      # Domain, CA host and credentials come from the role defaults, which
+      # derive the NetBIOS name (evil) and defaults.ad_domain_admin*.
       ludus_adcs_ca_common_name: "{{ range_id }}-CA"
       ludus_adcs_esc1: true
       ludus_adcs_esc2: false
