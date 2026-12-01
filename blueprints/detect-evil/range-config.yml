@@ -51,7 +51,7 @@ ludus:
     linux: true
     vlan: 10
     ip_last_octet: 10
-    ram_gb: 8
+    ram_gb: 16
     cpus: 4
     roles:
       - dotknewt.linux_splunk_server
@@ -81,7 +81,7 @@ ludus:
       role: primary-dc
     vlan: 10
     ip_last_octet: 11
-    ram_gb: 8
+    ram_gb: 16
     cpus: 4
     roles:
       - dotknewt.windows_logging_policy
@@ -113,7 +113,7 @@ ludus:
     template: windows-server-2025-x64-no-standard-template
     vlan: 10
     ip_last_octet: 12
-    ram_gb: 8
+    ram_gb: 16
     cpus: 4
     windows:
       # Same template as the DC: without sysprep both share a machine SID and
