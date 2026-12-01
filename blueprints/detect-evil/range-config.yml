@@ -3,8 +3,8 @@ defaults:
   snapshot_with_RAM: true
   stale_hours: 0
   timezone: Europe/Oslo
-  ad_domain_functional_level: Win2012R2
-  ad_forest_functional_level: Win2012R2
+  ad_domain_functional_level: WinThreshold
+  ad_forest_functional_level: WinThreshold
   ad_domain_admin: domainadmin
   ad_domain_admin_password: "Temp1234!!"
   ad_domain_user: domainuser
@@ -169,7 +169,7 @@ ludus:
 
   - vm_name: "{{ range_id }}-linux"
     hostname: "{{ range_id }}-linux"
-    template: debian-13-x64-server-template
+    template: debian-13-x64-no-server-template
     vlan: 10
     ip_last_octet: 201
     ram_gb: 8
