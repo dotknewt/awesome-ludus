@@ -202,4 +202,4 @@ router:
   vm_name: '{{ range_id }}-router'
   hostname: '{{ range_id }}-router'
   ram_gb: 2
-  cpus: 2
+  cpus: 1
