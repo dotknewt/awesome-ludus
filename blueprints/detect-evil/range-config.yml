@@ -81,8 +81,8 @@ ludus:
       role: primary-dc
     vlan: 10
     ip_last_octet: 11
-    ram_gb: 4
-    cpus: 2
+    ram_gb: 8
+    cpus: 4
     roles:
       - dotknewt.windows_logging_policy
       - dotknewt.ludus_install_sysmon
@@ -113,8 +113,8 @@ ludus:
     template: windows-server-2025-x64-no-standard-template
     vlan: 10
     ip_last_octet: 12
-    ram_gb: 4
-    cpus: 2
+    ram_gb: 8
+    cpus: 4
     windows:
       sysprep: false
       autologon_user: domainadmin
@@ -153,7 +153,7 @@ ludus:
     vlan: 10
     ip_last_octet: 200
     ram_gb: 8
-    cpus: 2
+    cpus: 4
     windows:
       sysprep: false
       autologon_user: domainadmin
