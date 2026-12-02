@@ -152,7 +152,7 @@ ludus:
     template: windows-11-25h2-x64-no-enterprise-template
     vlan: 10
     ip_last_octet: 200
-    ram_gb: 8
+    ram_gb: 16
     cpus: 4
     windows:
       sysprep: false
@@ -169,10 +169,10 @@ ludus:
 
   - vm_name: "{{ range_id }}-linux"
     hostname: "{{ range_id }}-linux"
-    template: debian-13-x64-server-template
+    template: debian-13-x64-no-server-template
     vlan: 10
     ip_last_octet: 201
-    ram_gb: 8
+    ram_gb: 4
     cpus: 2
     linux:
       packages:
