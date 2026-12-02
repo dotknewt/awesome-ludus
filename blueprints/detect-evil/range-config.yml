@@ -51,7 +51,7 @@ ludus:
     linux: true
     vlan: 10
     ip_last_octet: 10
-    ram_gb: 8
+    ram_gb: 16
     cpus: 4
     roles:
       - dotknewt.linux_splunk_server
@@ -81,7 +81,7 @@ ludus:
       role: primary-dc
     vlan: 10
     ip_last_octet: 11
-    ram_gb: 8
+    ram_gb: 16
     cpus: 4
     roles:
       - dotknewt.windows_logging_policy
@@ -113,7 +113,7 @@ ludus:
     template: windows-server-2025-x64-no-standard-template
     vlan: 10
     ip_last_octet: 12
-    ram_gb: 8
+    ram_gb: 16
     cpus: 4
     windows:
       sysprep: false
@@ -152,7 +152,7 @@ ludus:
     template: windows-11-25h2-x64-no-enterprise-template
     vlan: 10
     ip_last_octet: 200
-    ram_gb: 8
+    ram_gb: 16
     cpus: 4
     windows:
       sysprep: false
@@ -172,7 +172,7 @@ ludus:
     template: debian-13-x64-no-server-template
     vlan: 10
     ip_last_octet: 201
-    ram_gb: 8
+    ram_gb: 4
     cpus: 2
     linux:
       packages:
@@ -202,4 +202,4 @@ router:
   vm_name: '{{ range_id }}-router'
   hostname: '{{ range_id }}-router'
   ram_gb: 2
-  cpus: 2
+  cpus: 1
