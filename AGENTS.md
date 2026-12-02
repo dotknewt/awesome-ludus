@@ -43,6 +43,7 @@ For static Ansible checks (`ansible-playbook --syntax-check`, `ansible-lint`, `y
 - For Ludus roles, follow the static-and-live-only verification policy in `docs/instructions/ludus-authoring.md`; simulations and stateful fakes are not verification evidence.
 - When authorized, exercise the actual role entrypoint for fresh installation, convergence, and relevant failure paths. For cleanup and credential lifecycles, verify failures before and after mutation and the resulting service state, credential disposition, authoritative markers, and preservation of unrelated resources.
 - Verify sanitization using representative canary-bearing events through production processing. Rendered configuration alone does not prove sanitized output.
+- When the operator reports a deploy failure with host output, record that output's relevant state in the plan as the expected state before changing the role, then desk-check the changed condition against it. Report that check as static evidence; the fix stays unverified on a live range until a deploy runs.
 - Report separately what static and live verification was executed, what evidence was reused, and what remains unverified. Static evidence does not establish selected-version compatibility or deployment readiness.
 - Reuse validation only while the reviewed artifact and relevant dependencies remain unchanged. Record a scoped diff and exact evidence provenance for each re-review.
 - Batch scoped checks under one owner; reuse evidence only with valid hash,
