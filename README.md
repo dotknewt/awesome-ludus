@@ -3,11 +3,10 @@
 ## Quick start
 
 1. Add the roles source: `ludus source add https://github.com/dotknewt/ludus-roles --all`
-2. Add the templates source: `ludus source add https://github.com/dotknewt/ludus-templates --all`
+2. Add this source, which also installs its templates: `ludus source add https://github.com/dotknewt/awesome-ludus-sauce.git --id awesome-ludus-sauce --force`
 3. Build the Ludus templates: `ludus templates build`
-4. Add this source: `ludus source add https://github.com/dotknewt/awesome-ludus-sauce.git --id awesome-ludus-sauce --force`
-5. Apply a blueprint: `ludus blueprint apply awesome-ludus-sauce/constructing-defense --target-range condef`
-6. Deploy the range: `ludus range deploy -r condef`
+4. Apply a blueprint: `ludus blueprint apply awesome-ludus-sauce/constructing-defense --target-range condef`
+5. Deploy the range: `ludus range deploy -r condef`
 
 ## Prerequisites: roles source
 
@@ -22,22 +21,30 @@ ludus source add https://github.com/dotknewt/ludus-roles --all
 Each blueprint's `requirements.yml` also declares the `dotknewt.*` roles it
 uses, with the role repository as `src` and a pinned tag as `version`.
 
-## Prerequisites: templates source
+## Templates
 
-The Packer templates live in a separate templates-only source,
-[dotknewt/ludus-templates](https://github.com/dotknewt/ludus-templates).
-Register it and build the templates before you deploy a blueprint:
+The Packer templates ship with this source under `templates/`. That directory
+is a git submodule of
+[dotknewt/ludus-template-files](https://github.com/dotknewt/ludus-template-files);
+Ludus fetches it when it registers this source. Registering installs the
+template definitions; build the images separately:
 
 ```sh
-ludus source add https://github.com/dotknewt/ludus-templates --all
 ludus templates build
 ```
 
+The same templates are available without the blueprints from the
+[dotknewt/ludus-templates](https://github.com/dotknewt/ludus-templates) source.
+
+For a working copy, clone with `git clone --recurse-submodules`, or run
+`git submodule update --init` in an existing checkout. Change a template in
+ludus-template-files, then update the pointer here with
+`git submodule update --remote templates` and commit it.
+
 Blueprints reference templates by their Packer `vm_name` (for example
-`no-windows-server-2022-x64-template`). Ludus does not check that the
+`windows-server-2022-x64-no-standard-template`). Ludus does not check that the
 templates exist, so `tests/test_blueprint_templates_static.py` compares the
-blueprints against `tests/fixtures/ludus_templates_names.txt`. Regenerate that
-list when the templates source changes. Regenerate
+blueprints against the names found in `templates/`. Regenerate
 `tests/fixtures/ludus_roles.yml` and `tests/fixtures/ludus_role_contracts.yml`
 from the `ludus-roles` source when its role catalogue or contracts change, and
 update each fixture header to the source commit SHA.

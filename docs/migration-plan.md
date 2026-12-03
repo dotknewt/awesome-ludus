@@ -58,7 +58,7 @@ The above reflects current documentation, not a supplied Ludus client/server ver
    documented in the root README. Collection versions remain unconstrained
    until an installed version is known.
 4. **Templates.** Prefer a separate templates-only repository with root `source.yml` and `templates/<name>/`, retaining template names and internal paths initially. Audit relative file references after extraction. Specify separate source registration and template build prerequisites. Do not nest the entire source under `awesome-ludus/templates/` without proving discovery semantics. Assess global name collisions and versioning because existing installed definitions/images may mask changes.
-   - Status: see MIG-006 in [migration-todo.md](migration-todo.md).
+   - Status: see MIG-006 in [migration-todo.md](migration-todo.md). Since 2026-12-03 this source also ships the templates: `templates/` is a submodule of `dotknewt/ludus-template-files`, which `dotknewt/ludus-templates` mounts too. Registration of a source whose whole `templates/` directory is one submodule was confirmed on Ludus 2.3.11.
 5. **Release/reproducibility.** Decide repository owner, visibility, names, maintainers, and release/update policy. Establish independent immutable releases and a coordinated mapping of aggregator commit → role submodule commit(s) → collection and dependency pins → templates-source commit. Ensure referenced commits remain available. Tags/display versions alone are not a complete content mapping. Record the chosen minimum supported Ludus version and compatibility evidence.
 
 The roles-source cutover supersedes the earlier submodule proposal. Publication,

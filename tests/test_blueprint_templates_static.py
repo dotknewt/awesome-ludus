@@ -1,35 +1,60 @@
 #!/usr/bin/env python3
-"""Blueprint templates must be provided by the dotknewt/ludus-templates source.
+"""Blueprint templates must be shipped by this source's templates/ submodule.
 
-Templates live in a separate Ludus source. Ludus does not enforce that a
-blueprint's template exists, so this static check compares every `template:`
-value in the blueprints against a pinned list of template names (Packer
-`vm_name`) from that source. Regenerate the fixture when the templates source
-adds, removes, or renames a template.
+The Packer templates are mounted at `templates/` from
+dotknewt/ludus-template-files. Ludus does not enforce that a blueprint's
+template exists, so this static check compares every `template:` value in the
+blueprints against the template names (Packer `vm_name`) found there.
 """
 
 from pathlib import Path
+import re
 import unittest
 
 import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "tests" / "fixtures" / "ludus_templates_names.txt"
+TEMPLATES = ROOT / "templates"
+VM_NAME = re.compile(
+    r'variable\s+"vm_name"\s*\{[^}]*?default\s*=\s*"([^"]+)"', re.DOTALL
+)
 
-# Template name -> the exact blueprints allowed to reference it although the
-# templates source does not ship it. Pinned per blueprint so that new
-# references fail, and fixed blueprints must be removed from the set.
-# no-debian-13.5-x64-server was merged into no-debian-13-x64-server before the
-# split; the operator will update the blueprint references afterwards.
-KNOWN_MISSING = {
-    "no-debian-13.5-x64-server-template": {"constructing-defense", "detect-evil"},
-}
+# Template name -> the exact blueprints allowed to reference it although this
+# source does not ship it. Pinned per blueprint so that new references fail,
+# and fixed blueprints must be removed from the set.
+KNOWN_MISSING = {}
 
 
 def provided_templates():
-    lines = FIXTURE.read_text().splitlines()
-    return {line.strip() for line in lines if line.strip() and not line.startswith("#")}
+    directories = (
+        sorted(
+            path
+            for path in TEMPLATES.iterdir()
+            if path.is_dir() and not path.name.startswith(".")
+        )
+        if TEMPLATES.is_dir()
+        else []
+    )
+    if not directories:
+        raise AssertionError(
+            f"{TEMPLATES} has no template directories; run "
+            "`git submodule update --init` in this checkout"
+        )
+    names = set()
+    for directory in directories:
+        found = [
+            match.group(1)
+            for config in sorted(directory.glob("*.pkr.hcl"))
+            for match in VM_NAME.finditer(config.read_text())
+        ]
+        if not found:
+            raise AssertionError(
+                f"template directory {directory.name} has no *.pkr.hcl with a "
+                "vm_name default"
+            )
+        names.update(found)
+    return names
 
 
 def template_values(node):
