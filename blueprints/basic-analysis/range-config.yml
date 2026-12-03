@@ -7,13 +7,13 @@ defaults:
   ad_forest_functional_level: WinThreshold
 
 ludus:
-  - vm_name: "{{ range_id }}-win11"
-    hostname: "{{ range_id }}-win11"
-    template: windows-11-25h2-x64-no-enterprise-template
+  - vm_name: "{{ range_id }}-flare"
+    hostname: "{{ range_id }}-flare"
+    template: no-flare-vm-template
     vlan: 10
     ip_last_octet: 1
-    ram_gb: 16
-    cpus: 8
+    ram_gb: 64
+    cpus: 12
     windows:
       sysprep: false
     roles:
@@ -23,5 +23,5 @@ router:
   template: debian-13-x64-no-server-template
   vm_name: '{{ range_id }}-router'
   hostname: '{{ range_id }}-router'
-  ram_gb: 2
-  cpus: 1
+  ram_gb: 4
+  cpus: 2
