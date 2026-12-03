@@ -1,5 +1,6 @@
 # requirements.yml: external dependencies for the detect-evil blueprint.
-# Roles from the ludus-roles source are provided by that source and are not listed here.
+# dotknewt.* roles are fetched from their own repositories at a pinned tag.
+# Roles they require (their meta/requirements.yml) are fetched with them.
 
 ---
 
@@ -19,3 +20,27 @@ roles:
     src: https://github.com/badsectorlabs/ludus_adcs
   - name: badsectorlabs.ludus_windows_utils
     src: https://github.com/badsectorlabs/ludus_windows_utils
+  - name: dotknewt.ludus_atomic_red_team
+    src: https://github.com/dotknewt/ludus_atomic_red_team
+    version: "2.0.0"
+  - name: dotknewt.ludus_logging_gpo
+    src: https://github.com/dotknewt/ludus_logging_gpo
+    version: "2.0.0"
+  - name: dotknewt.ludus_logging_linux
+    src: https://github.com/dotknewt/ludus_logging_linux
+    version: "2.0.0"
+  - name: dotknewt.ludus_malcolm
+    src: https://github.com/dotknewt/ludus_malcolm
+    version: "2.0.0"
+  - name: dotknewt.ludus_splunk_forwarder
+    src: https://github.com/dotknewt/ludus_splunk_forwarder
+    version: "2.0.0"
+  - name: dotknewt.ludus_splunk_server
+    src: https://github.com/dotknewt/ludus_splunk_server
+    version: "2.0.0"
+  - name: dotknewt.ludus_sysinternals
+    src: https://github.com/dotknewt/ludus_sysinternals
+    version: "2.0.0"
+  - name: dotknewt.ludus_sysmon
+    src: https://github.com/dotknewt/ludus_sysmon
+    version: "2.0.0"

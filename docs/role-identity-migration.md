@@ -13,8 +13,9 @@ change role variable APIs.
   ... --all` before deploying a blueprint.
 - Use `dotknewt.<role_name>` for roles supplied by ludus-roles and for the
   vendored `role_*` roles.
-- Do not list ludus-roles identities in blueprint `requirements.yml`; declare
-  upstream roles and collections there.
+- List each ludus-roles identity a blueprint uses in its `requirements.yml`
+  with `name`, `src: https://github.com/dotknewt/<role_name>` and an exact tag
+  as `version`, next to the upstream roles and collections.
 - Every role has a digits-only semver in `meta/version.yml`. A role change
   requires a strictly greater version.
 

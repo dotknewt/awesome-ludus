@@ -19,9 +19,8 @@ Register it before deploying a blueprint:
 ludus source add https://github.com/dotknewt/ludus-roles --all
 ```
 
-Ludus may report `UndeclaredDependency` warnings for roles supplied by the
-ludus-roles source. These roles are intentionally not repeated in blueprint
-`requirements.yml`; the warnings are expected for this source layout.
+Each blueprint's `requirements.yml` also declares the `dotknewt.*` roles it
+uses, with the role repository as `src` and a pinned tag as `version`.
 
 ## Prerequisites: templates source
 
@@ -46,10 +45,11 @@ update each fixture header to the source commit SHA.
 ## Requirements and role sources
 
 - Declare upstream Ansible roles and collections in each blueprint's
-  `requirements.yml`. Do not add a role version; see
+  `requirements.yml`. Do not add a version to an upstream role; see
   `docs/instructions/ludus-authoring.md`. Off-Galaxy roles must include `src`.
-- Reusable `dotknewt.*` roles are supplied by the standalone `ludus-roles`
-  source.
+- Reusable `dotknewt.*` roles come from the per-role repositories behind the
+  `ludus-roles` source. Declare each one a blueprint uses with `name`,
+  `src: https://github.com/dotknewt/<role_name>` and an exact tag as `version`.
 - Blueprint-specific roles belong in `ansible/roles/` and must include
   `meta/version.yml`.
 

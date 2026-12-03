@@ -66,6 +66,16 @@ def requirements(blueprint):
     return roles, collections
 
 
+def role_entries(blueprint):
+    path = ROOT / "blueprints" / blueprint / "requirements.yml"
+    data = (yaml.safe_load(path.read_text()) if path.exists() else {}) or {}
+    return {
+        item["name"]: item
+        for item in data.get("roles", []) or []
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    }
+
+
 def vendored_roles():
     result = set()
     for metadata_path in sorted((ROOT / "ansible" / "roles").glob("*/meta/main.yml")):
@@ -157,15 +167,37 @@ class BlueprintRolesStatic(unittest.TestCase):
                         "without declaring it in requirements.yml",
                     )
 
-    def test_ludus_roles_not_declared(self):
+    def test_ludus_roles_declared_with_src_and_version(self):
         fixture = set(fixture_roles())
-        for blueprint in blueprints():
-            declared_roles, _ = requirements(blueprint)
-            for ref in sorted(fixture & declared_roles):
+        for blueprint, (_, refs) in blueprints().items():
+            entries = role_entries(blueprint)
+            for ref in sorted(set(refs) & fixture):
                 with self.subTest(blueprint=blueprint, role=ref):
-                    self.fail(
-                        f"blueprint {blueprint} declares ludus-roles role {ref} "
-                        "in requirements.yml"
+                    self.assertIn(
+                        ref,
+                        entries,
+                        f"blueprint {blueprint} uses ludus-roles role {ref} "
+                        "without declaring it in requirements.yml",
+                    )
+            for name, item in sorted(entries.items()):
+                if name not in fixture:
+                    continue
+                with self.subTest(blueprint=blueprint, declared=name):
+                    self.assertEqual(
+                        set(item),
+                        {"name", "src", "version"},
+                        f"blueprint {blueprint} must declare {name} with exactly "
+                        "name, src and version",
+                    )
+                    self.assertEqual(
+                        item["src"],
+                        "https://github.com/dotknewt/" + name.split(".", 1)[1],
+                    )
+                    self.assertRegex(
+                        str(item["version"]),
+                        r"^(\d+\.\d+\.\d+|release-\d+)$",
+                        f"blueprint {blueprint} must pin {name} to a "
+                        "MAJOR.MINOR.PATCH tag or a release-<MAJOR> branch",
                     )
 
     def test_ludus_roles_not_vendored_here(self):
