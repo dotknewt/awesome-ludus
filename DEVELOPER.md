@@ -11,13 +11,8 @@ a template or a reusable role is documented in the repository that owns it:
 Clone with `git clone --recurse-submodules`, or run
 `git submodule update --init` in an existing checkout. `templates/` is a
 submodule of ludus-template-files; this repository only stores the pointer.
-After a template change is pushed there, update the pointer here:
-
-```sh
-git submodule update --remote templates
-git add templates
-git commit -m "Update templates"
-```
+After a template change is pushed there, update the pointer here as described
+in [Changing a template](https://github.com/dotknewt/ludus-template-files/blob/main/DEVELOPER.md#changing-a-template).
 
 ## Blueprint documentation
 
@@ -47,7 +42,11 @@ Ludus installs external Ansible roles and collections from the blueprint's
 
 ```sh
 python3 -m unittest discover -s tests
+python3 -m unittest discover -s blueprints/detect-evil/tests
 ```
+
+The first command runs the repository-wide tests; each blueprint keeps its
+own suite in `blueprints/<id>/tests/`.
 
 Blueprints reference templates by their Packer `vm_name` (for example
 `windows-server-2022-x64-no-standard-template`). Ludus does not check that the
