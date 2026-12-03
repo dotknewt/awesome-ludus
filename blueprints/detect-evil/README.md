@@ -47,7 +47,7 @@ role does this. It supports single-node Ludus only.
 2. Get the role onto the host and run its wrapper:
 
    ```sh
-   git clone --branch 2.0.0 https://github.com/dotknewt/ludus_bridge_promisq
+   git clone https://github.com/dotknewt/ludus_bridge_promisq
    cd ludus_bridge_promisq
    BRIDGE_NUM=3 ./configure-bridge.sh
    ```

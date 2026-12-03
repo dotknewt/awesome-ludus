@@ -76,6 +76,30 @@ def role_entries(blueprint):
     }
 
 
+def role_entry_problems(blueprint, item):
+    problems = []
+    if not isinstance(item, dict):
+        return problems
+    name = item.get("name")
+    src = item.get("src")
+    dotknewt_entry = (isinstance(name, str) and name.startswith("dotknewt.")) or (
+        isinstance(src, str) and src.startswith("https://github.com/dotknewt/")
+    )
+    if not dotknewt_entry:
+        return problems
+    if not isinstance(name, str) or not name.startswith("dotknewt."):
+        problems.append(f"blueprint {blueprint} has an invalid dotknewt role name")
+    if not isinstance(src, str) or not src:
+        problems.append(f"blueprint {blueprint} must declare a dotknewt role src")
+    if not set(item) <= {"name", "src", "version"}:
+        problems.append(f"blueprint {blueprint} has unsupported keys for {name}")
+    if "version" in item and (
+        not isinstance(item["version"], str) or not item["version"]
+    ):
+        problems.append("version, when set, must be a non-empty git ref")
+    return problems
+
+
 def vendored_roles():
     result = set()
     for metadata_path in sorted((ROOT / "ansible" / "roles").glob("*/meta/main.yml")):
@@ -167,7 +191,7 @@ class BlueprintRolesStatic(unittest.TestCase):
                         "without declaring it in requirements.yml",
                     )
 
-    def test_ludus_roles_declared_with_src_and_version(self):
+    def test_ludus_roles_declared_with_optional_version(self):
         fixture = set(fixture_roles())
         for blueprint, (_, refs) in blueprints().items():
             entries = role_entries(blueprint)
@@ -184,21 +208,46 @@ class BlueprintRolesStatic(unittest.TestCase):
                     continue
                 with self.subTest(blueprint=blueprint, declared=name):
                     self.assertEqual(
+                        role_entry_problems(blueprint, item),
+                        [],
+                    )
+                    self.assertIn("name", item)
+                    self.assertIn("src", item)
+                    self.assertLessEqual(
                         set(item),
                         {"name", "src", "version"},
-                        f"blueprint {blueprint} must declare {name} with exactly "
-                        "name, src and version",
+                        f"blueprint {blueprint} has unsupported keys for {name}",
                     )
                     self.assertEqual(
                         item["src"],
                         "https://github.com/dotknewt/" + name.split(".", 1)[1],
                     )
-                    self.assertRegex(
-                        str(item["version"]),
-                        r"^(\d+\.\d+\.\d+|release-\d+)$",
-                        f"blueprint {blueprint} must pin {name} to a "
-                        "MAJOR.MINOR.PATCH tag or a release-<MAJOR> branch",
-                    )
+
+    def test_role_entry_problems_rejects_empty_version(self):
+        problems = role_entry_problems(
+            "detect-evil",
+            {
+                "name": "dotknewt.example",
+                "src": "https://github.com/dotknewt/example",
+                "version": "",
+            },
+        )
+        self.assertIn(
+            "version, when set, must be a non-empty git ref",
+            problems,
+        )
+
+    def test_role_entry_problems_accepts_missing_version(self):
+        self.assertEqual(
+            role_entry_problems(
+                "detect-evil",
+                {
+                    "name": "dotknewt.example",
+                    "src": "https://github.com/dotknewt/example",
+                },
+            ),
+            [],
+        )
 
     def test_ludus_roles_not_vendored_here(self):
         overlap = set(fixture_roles()) & vendored_roles()
