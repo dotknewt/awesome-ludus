@@ -1,43 +1,22 @@
 # Awesome Ludus Source
 
+*Requires Ludus v2*
+
 ## Quick start
 
 1. Add this source: `ludus source add https://github.com/dotknewt/awesome-ludus --id awesome-ludus`.
-   In the installer, select **Detect Evil** and the templates listed in its
-   [range configuration](blueprints/detect-evil/range-config.yml), including
-   the router template. Ludus installs the blueprint's declared Ansible roles
-   and collections automatically.
-2. Build the templates with `ludus templates build` and wait until the
-   required images are ready (`ludus templates list`).
-3. Create a range from the blueprint:
-   `ludus range create -r detect-evil -n "Detect Evil" --from-blueprint awesome-ludus/detect-evil`.
-4. Deploy the range: `ludus range deploy -r detect-evil`.
-
-## Prerequisites
-
-Use a Ludus 2 server and CLI with
-[source and git submodule support](https://docs.ludus.cloud/docs/using-ludus/sources#submodules).
-Build the templates referenced by your blueprint before deploying its range.
+   - Ansible roles and collections declared in a selected blueprints' `requirements.yml` and templates declared in `range-config.yml` are automatically installed.
+2. Build the templates with `ludus templates build`.
+3. Create a range and apply the blueprint: `ludus range create -r detect-evil -n "Detect Evil" --from-blueprint awesome-ludus/detect-evil`.
+4. Deploy the range: `ludus range deploy -r detect-evil [--verbose-ansible]`.
 
 ## Related sources
+*You don't need to add these sources to use awesome-ludus blueprints. Ludus fetches them when a blueprint is added.*
 
-- [ludus-templates](https://github.com/dotknewt/ludus-templates) provides the
-  same Packer templates as a standalone source.
-- [ludus-roles](https://github.com/dotknewt/ludus-roles) provides the reusable
-  Ansible roles for standalone installation. You do not need to register it
-  to install a blueprint from awesome-ludus.
+- [dotknewt/ludus-templates](https://github.com/dotknewt/ludus-templates) *can be added as a standalone templates-only source.*
+   - It provides a submodule of [dotknewt/ludus-template-files](https://github.com/dotknewt/ludus-template-files).
+- [dotknewt/ludus-roles](https://github.com/dotknewt/ludus-roles) *can be added as a standalone roles-only source.*
 
-## Templates
-
-The Packer templates ship with this source under `templates/`. That directory
-is a git submodule of
-[dotknewt/ludus-template-files](https://github.com/dotknewt/ludus-template-files);
-Ludus fetches it when it registers this source. The installer adds the
-selected template definitions; build the images separately:
-
-```sh
-ludus templates build
-```
 
 For a working copy, clone with `git clone --recurse-submodules`, or run
 `git submodule update --init` in an existing checkout. Change a template in
