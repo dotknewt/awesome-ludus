@@ -2,6 +2,7 @@
 """Static consistency checks for blueprint role sources and dependencies."""
 
 from pathlib import Path
+import tempfile
 import unittest
 
 import yaml
@@ -67,7 +68,7 @@ def requirements(blueprint):
 
 
 def role_entries(blueprint):
-    path = ROOT / "blueprints" / blueprint / "requirements.yml"
+    path = Path(blueprint) / "requirements.yml"
     data = (yaml.safe_load(path.read_text()) if path.exists() else {}) or {}
     return [item for item in data.get("roles", []) or [] if isinstance(item, dict)]
 
@@ -96,10 +97,16 @@ def role_entry_problems(blueprint, item):
     return problems
 
 
-def blueprint_role_problems(blueprint, items):
-    return [
-        problem for item in items for problem in role_entry_problems(blueprint, item)
-    ]
+def blueprint_role_scan(blueprint_dir, fixture):
+    blueprint = Path(blueprint_dir).name
+    problems = []
+    entries_by_name = {}
+    for item in role_entries(blueprint_dir):
+        problems.extend(role_entry_problems(blueprint, item))
+        name = item.get("name")
+        if isinstance(name, str) and name in fixture:
+            entries_by_name[name] = item
+    return problems, entries_by_name
 
 
 def vendored_roles():
@@ -196,12 +203,10 @@ class BlueprintRolesStatic(unittest.TestCase):
     def test_ludus_roles_declared_with_optional_version(self):
         fixture = set(fixture_roles())
         for blueprint, (_, refs) in blueprints().items():
-            entries = role_entries(blueprint)
-            entries_by_name = {
-                item["name"]: item
-                for item in entries
-                if isinstance(item.get("name"), str)
-            }
+            problems, entries_by_name = blueprint_role_scan(
+                ROOT / "blueprints" / blueprint,
+                fixture,
+            )
             for ref in sorted(set(refs) & fixture):
                 with self.subTest(blueprint=blueprint, role=ref):
                     self.assertIn(
@@ -210,7 +215,7 @@ class BlueprintRolesStatic(unittest.TestCase):
                         f"blueprint {blueprint} uses ludus-roles role {ref} "
                         "without declaring it in requirements.yml",
                     )
-            for problem in blueprint_role_problems(blueprint, entries):
+            for problem in problems:
                 self.fail(problem)
             for name, item in sorted(entries_by_name.items()):
                 if name not in fixture:
@@ -248,20 +253,22 @@ class BlueprintRolesStatic(unittest.TestCase):
         )
 
     def test_blueprint_scan_rejects_non_fixture_empty_version(self):
-        problems = blueprint_role_problems(
-            "detect-evil",
-            [
-                {
-                    "name": "dotknewt.not_in_fixture",
-                    "src": "https://github.com/dotknewt/not_in_fixture",
-                    "version": "",
-                }
-            ],
-        )
-        self.assertIn(
-            "version, when set, must be a non-empty git ref",
-            problems,
-        )
+        with tempfile.TemporaryDirectory() as temporary:
+            blueprint_dir = Path(temporary)
+            (blueprint_dir / "requirements.yml").write_text(
+                "roles:\n"
+                "  - name: dotknewt.not_in_fixture\n"
+                "    src: https://github.com/dotknewt/not_in_fixture\n"
+                '    version: ""\n'
+            )
+            problems, _ = blueprint_role_scan(
+                blueprint_dir,
+                set(fixture_roles()),
+            )
+            self.assertIn(
+                "version, when set, must be a non-empty git ref",
+                problems,
+            )
 
     def test_ludus_roles_not_vendored_here(self):
         overlap = set(fixture_roles()) & vendored_roles()
