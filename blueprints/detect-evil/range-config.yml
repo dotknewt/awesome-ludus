@@ -12,18 +12,22 @@ defaults:
   ad_domain_safe_mode_password: "Temp1234!!"
 
 global_role_vars:
-  splunk_version: 10.6.1.1
-  splunk_build: b2ae2962645c
-  splunk_accept_license: true
-  splunk_receiver_ip: 10.{{ range_second_octet }}.10.10
-  splunk_receiver_port: 9997
-  splunk_forwarder_inputs:
+  ludus_splunk_server_version: 10.6.1.1
+  ludus_splunk_server_build: b2ae2962645c
+  ludus_splunk_server_accept_license: true
+  ludus_splunk_server_receiver_port: 9997
+  ludus_splunk_forwarder_version: 10.6.1.1
+  ludus_splunk_forwarder_build: b2ae2962645c
+  ludus_splunk_forwarder_accept_license: true
+  ludus_splunk_forwarder_receiver_ip: 10.{{ range_second_octet }}.10.10
+  ludus_splunk_forwarder_receiver_port: 9997
+  ludus_splunk_forwarder_inputs:
     - name: WinEventLog://Security
     - name: WinEventLog://System
     - name: WinEventLog://Application
     - name: WinEventLog://Microsoft-Windows-Sysmon/Operational
     - name: WinEventLog://Microsoft-Windows-PowerShell/Operational
-  splunk_forwarder_monitors:
+  ludus_splunk_forwarder_monitors:
     - path: /var/log/laurel/audit.log
       sourcetype: laurel:json
       index: main
@@ -38,12 +42,12 @@ ludus:
     cpus: 8
     linux: true
     roles:
-      - dotknewt.ludus_install_malcolm
+      - dotknewt.ludus_malcolm
     role_vars:
       # Existing Constructing Defense lab credential; replace outside this lab.
-      ludus_install_malcolm_admin_username: localuser
-      ludus_install_malcolm_admin_password: "password"
-      ludus_install_malcolm_capture_enabled: true
+      ludus_malcolm_admin_username: localuser
+      ludus_malcolm_admin_password: "password"
+      ludus_malcolm_capture_enabled: true
 
   - vm_name: '{{ range_id }}-splunk'
     hostname: '{{ range_id }}-splunk'
@@ -54,18 +58,18 @@ ludus:
     ram_gb: 16
     cpus: 4
     roles:
-      - dotknewt.linux_splunk_server
+      - dotknewt.ludus_splunk_server
     role_vars:
-      splunk_server_hec_enabled: true
-      splunk_server_hec_validate: false
-      splunk_server_hec_app: ludus_hec
-      splunk_server_hec_port: 8088
-      splunk_server_hec_ssl_enabled: true
-      splunk_server_hec_token_name: ludus-container-logs
-      splunk_server_hec_token: ed8664fe188751f26376f31b2faf7ed5e73f782d6c73b3db22de9341bdfe28db
-      splunk_server_hec_indexes:
+      ludus_splunk_server_hec_enabled: true
+      ludus_splunk_server_hec_validate: false
+      ludus_splunk_server_hec_app: ludus_hec
+      ludus_splunk_server_hec_port: 8088
+      ludus_splunk_server_hec_ssl_enabled: true
+      ludus_splunk_server_hec_token_name: ludus-container-logs
+      ludus_splunk_server_hec_token: ed8664fe188751f26376f31b2faf7ed5e73f782d6c73b3db22de9341bdfe28db
+      ludus_splunk_server_hec_indexes:
         - container_logs
-      splunk_server_hec_default_index: container_logs
+      ludus_splunk_server_hec_default_index: container_logs
 
   - vm_name: '{{ range_id }}-dc'
     hostname: '{{ range_id }}-dc'
@@ -84,17 +88,17 @@ ludus:
     ram_gb: 16
     cpus: 4
     roles:
-      - dotknewt.windows_logging_policy
-      - dotknewt.ludus_install_sysmon
-      - dotknewt.splunk_forwarder
+      - dotknewt.ludus_logging_gpo
+      - dotknewt.ludus_sysmon
+      - dotknewt.ludus_splunk_forwarder
     role_vars:
-      windows_logging_policy_domain: evil.internal
-      windows_logging_policy_server: '{{ range_id }}-dc.evil.internal'
-      windows_logging_policy_management_host: '{{ range_id }}-dc'
-      windows_logging_policy_logging_enabled: true
-      windows_logging_policy_enrollment_enabled: true
-      windows_logging_policy_defender_disable_policy_enabled: true
-      windows_logging_policy_links:
+      ludus_logging_gpo_domain: evil.internal
+      ludus_logging_gpo_server: '{{ range_id }}-dc.evil.internal'
+      ludus_logging_gpo_management_host: '{{ range_id }}-dc'
+      ludus_logging_gpo_logging_enabled: true
+      ludus_logging_gpo_enrollment_enabled: true
+      ludus_logging_gpo_defender_disable_policy_enabled: true
+      ludus_logging_gpo_links:
         logging:
           - target: domain_root
             enabled: true
@@ -125,8 +129,8 @@ ludus:
       fqdn: evil.internal
       role: member
     roles:
-      - dotknewt.ludus_install_sysmon
-      - dotknewt.splunk_forwarder
+      - dotknewt.ludus_sysmon
+      - dotknewt.ludus_splunk_forwarder
       - badsectorlabs.ludus_adcs
     role_vars:
       # Domain, CA host and credentials come from the role defaults, which
@@ -162,10 +166,10 @@ ludus:
       fqdn: evil.internal
       role: member
     roles:
-      - dotknewt.atomic_red_team
-      - dotknewt.windows_sysinternals
-      - dotknewt.ludus_install_sysmon
-      - dotknewt.splunk_forwarder
+      - dotknewt.ludus_atomic_red_team
+      - dotknewt.ludus_sysinternals
+      - dotknewt.ludus_sysmon
+      - dotknewt.ludus_splunk_forwarder
 
   - vm_name: "{{ range_id }}-linux"
     hostname: "{{ range_id }}-linux"
@@ -185,16 +189,16 @@ ludus:
         - pipx
         - ncat
     roles:
-      - name: dotknewt.splunk_forwarder
+      - name: dotknewt.ludus_splunk_forwarder
         depends_on:
           - vm_name: '{{ range_id }}-splunk'
-            role: dotknewt.linux_splunk_server
-      - name: dotknewt.linux_logging
+            role: dotknewt.ludus_splunk_server
+      - name: dotknewt.ludus_logging_linux
         depends_on:
           - vm_name: '{{ range_id }}-linux'
-            role: dotknewt.splunk_forwarder
+            role: dotknewt.ludus_splunk_forwarder
     role_vars:
-      ludus_linux_logging_read_users:
+      ludus_logging_linux_read_users:
         - splunkfwd
 
 router:

@@ -1,9 +1,9 @@
-# from dotknewt/ludus-roles 71642b975f3bb29e1a48f7da1b876fe17f845cb2
+# from dotknewt/ludus-roles 5ea8a3671e9071df4dead7492905b2c9f12c0cf7
 evaluation_error: evaluation_error
 profile_tasks:
-  shared_input: "splunk_container_logs : Publish the sanitized shared HEC input diagnostic report"
-  kubernetes_input: "splunk_container_logs : Publish the sanitized Kubernetes input diagnostic report"
-  helm: "splunk_container_logs : Publish only the safe Helm failure report"
+  shared_input: "ludus_splunk_container_logs : Publish the sanitized shared HEC input diagnostic report"
+  kubernetes_input: "ludus_splunk_container_logs : Publish the sanitized Kubernetes input diagnostic report"
+  helm: "ludus_splunk_container_logs : Publish only the safe Helm failure report"
 predicates:
   shared:
     - owner_id_type
@@ -59,34 +59,34 @@ predicates:
     - chart_url_https
 type_variables:
   shared:
-    - splunk_container_logs_owner_id
-    - splunk_container_logs_hec_endpoint
-    - splunk_container_logs_hec_index
-    - splunk_container_logs_hec_token
-    - splunk_container_logs_mode
-    - splunk_container_logs_k8s_existing_secret
-    - splunk_container_logs_tls_verify
-    - splunk_container_logs_allow_insecure_http
-    - splunk_container_logs_ca_file
-    - splunk_container_logs_start_at
-    - splunk_container_logs_queue_size
-    - splunk_container_logs_queue_max_disk_mib
-    - splunk_container_logs_collector_url
+    - ludus_splunk_container_logs_owner_id
+    - ludus_splunk_container_logs_hec_endpoint
+    - ludus_splunk_container_logs_hec_index
+    - ludus_splunk_container_logs_hec_token
+    - ludus_splunk_container_logs_mode
+    - ludus_splunk_container_logs_k8s_existing_secret
+    - ludus_splunk_container_logs_tls_verify
+    - ludus_splunk_container_logs_allow_insecure_http
+    - ludus_splunk_container_logs_ca_file
+    - ludus_splunk_container_logs_start_at
+    - ludus_splunk_container_logs_queue_size
+    - ludus_splunk_container_logs_queue_max_disk_mib
+    - ludus_splunk_container_logs_collector_url
   kubernetes:
-    - splunk_container_logs_kubeconfig
-    - splunk_container_logs_kube_context
-    - splunk_container_logs_k8s_cluster_name
-    - splunk_container_logs_k8s_namespace
-    - splunk_container_logs_k8s_release
-    - splunk_container_logs_k8s_existing_secret
-    - splunk_container_logs_hec_token
-    - splunk_container_logs_ca_file
-    - splunk_container_logs_k8s_node_selector
-    - splunk_container_logs_k8s_tolerations
-    - splunk_container_logs_k8s_log_paths
-    - splunk_container_logs_k8s_checkpoint_path
-    - splunk_container_logs_k8s_queue_path
-    - splunk_container_logs_chart_url
+    - ludus_splunk_container_logs_kubeconfig
+    - ludus_splunk_container_logs_kube_context
+    - ludus_splunk_container_logs_k8s_cluster_name
+    - ludus_splunk_container_logs_k8s_namespace
+    - ludus_splunk_container_logs_k8s_release
+    - ludus_splunk_container_logs_k8s_existing_secret
+    - ludus_splunk_container_logs_hec_token
+    - ludus_splunk_container_logs_ca_file
+    - ludus_splunk_container_logs_k8s_node_selector
+    - ludus_splunk_container_logs_k8s_tolerations
+    - ludus_splunk_container_logs_k8s_log_paths
+    - ludus_splunk_container_logs_k8s_checkpoint_path
+    - ludus_splunk_container_logs_k8s_queue_path
+    - ludus_splunk_container_logs_chart_url
 type_codes:
   str: text
   AnsibleUnsafeText: unsafe_text
@@ -111,7 +111,7 @@ helm_classifications:
   - template_yaml_marker
   - timeout_marker
   - unknown
-splunk_forwarder:
+ludus_splunk_forwarder:
   linux_monitors:
     - path: /var/log/laurel/audit.log
       sourcetype: laurel:json

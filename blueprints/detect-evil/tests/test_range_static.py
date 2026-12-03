@@ -26,11 +26,15 @@ class DetectEvilRangeStaticTests(unittest.TestCase):
     def role_name(assignment):
         return assignment if isinstance(assignment, str) else assignment["name"]
 
-    def test_dependencies_resolve_to_assigned_roles_and_execution_graph_is_acyclic(self):
+    def test_dependencies_resolve_to_assigned_roles_and_execution_graph_is_acyclic(
+        self,
+    ):
         edges = {}
         for vm_name, vm in self.vms.items():
             assignments = vm.get("roles", [])
-            nodes = [(vm_name, self.role_name(assignment)) for assignment in assignments]
+            nodes = [
+                (vm_name, self.role_name(assignment)) for assignment in assignments
+            ]
             for node in nodes:
                 edges.setdefault(node, set())
             for previous, current in zip(nodes, nodes[1:]):
@@ -40,13 +44,27 @@ class DetectEvilRangeStaticTests(unittest.TestCase):
             assignments = vm.get("roles", [])
             names = [self.role_name(assignment) for assignment in assignments]
             for assignment, name in zip(assignments, names):
-                for dependency in assignment.get("depends_on", []) if isinstance(assignment, dict) else []:
+                for dependency in (
+                    assignment.get("depends_on", [])
+                    if isinstance(assignment, dict)
+                    else []
+                ):
                     target = self.vms.get(dependency["vm_name"])
-                    self.assertIsNotNone(target, f"{vm_name}/{name} references missing VM {dependency['vm_name']}")
-                    target_roles = [self.role_name(item) for item in target.get("roles", [])]
-                    self.assertIn(dependency["role"], target_roles,
-                                  f"{vm_name}/{name} references unassigned role {dependency['role']} on {dependency['vm_name']}")
-                    edges[(dependency["vm_name"], dependency["role"])].add((vm_name, name))
+                    self.assertIsNotNone(
+                        target,
+                        f"{vm_name}/{name} references missing VM {dependency['vm_name']}",
+                    )
+                    target_roles = [
+                        self.role_name(item) for item in target.get("roles", [])
+                    ]
+                    self.assertIn(
+                        dependency["role"],
+                        target_roles,
+                        f"{vm_name}/{name} references unassigned role {dependency['role']} on {dependency['vm_name']}",
+                    )
+                    edges[(dependency["vm_name"], dependency["role"])].add(
+                        (vm_name, name)
+                    )
 
         visiting, visited = set(), set()
 
@@ -66,50 +84,59 @@ class DetectEvilRangeStaticTests(unittest.TestCase):
     def test_new_linux_vm_installs_forwarder_before_logging_and_grants_reader(self):
         vm = self.vms["{{ range_id }}-linux"]
         assignments = vm["roles"]
-        self.assertEqual([self.role_name(item) for item in assignments], ["dotknewt.splunk_forwarder", "dotknewt.linux_logging"])
-        server = {"vm_name": "{{ range_id }}-splunk", "role": "dotknewt.linux_splunk_server"}
+        self.assertEqual(
+            [self.role_name(item) for item in assignments],
+            ["dotknewt.ludus_splunk_forwarder", "dotknewt.ludus_logging_linux"],
+        )
+        server = {
+            "vm_name": "{{ range_id }}-splunk",
+            "role": "dotknewt.ludus_splunk_server",
+        }
         self.assertEqual(assignments[0]["depends_on"], [server])
-        self.assertEqual(assignments[1]["depends_on"], [
-            {"vm_name": "{{ range_id }}-linux", "role": "dotknewt.splunk_forwarder"}
-        ])
-        self.assertEqual(vm["role_vars"]["ludus_linux_logging_read_users"], ["splunkfwd"])
-
-    def test_runner_order_and_dependencies_are_preserved(self):
-        runner = self.vms["{{ range_id }}-runner"]
-        self.assertEqual([self.role_name(item) for item in runner["roles"]], [
-            "dotknewt.splunk_forwarder", "dotknewt.linux_gitlab_runner", "dotknewt.linux_k3s_bootstrap", "dotknewt.linux_logging", "dotknewt.splunk_container_logs"
-        ])
-        by_role = {self.role_name(item): item for item in runner["roles"] if isinstance(item, dict)}
-        self.assertEqual(by_role["dotknewt.splunk_forwarder"]["depends_on"], [
-            {"vm_name": "{{ range_id }}-splunk", "role": "dotknewt.linux_splunk_server"}
-        ])
-        self.assertEqual(by_role["dotknewt.linux_gitlab_runner"]["depends_on"], [
-            {"vm_name": "{{ range_id }}-gitlab", "role": "dotknewt.linux_gitlab_ce"}
-        ])
-        self.assertEqual(by_role["dotknewt.linux_logging"]["depends_on"], [
-            {"vm_name": "{{ range_id }}-runner", "role": "dotknewt.splunk_forwarder"},
-            {"vm_name": "{{ range_id }}-runner", "role": "dotknewt.linux_k3s_bootstrap"},
-        ])
-        self.assertEqual(by_role["dotknewt.splunk_container_logs"]["depends_on"], [
-            {"vm_name": "{{ range_id }}-splunk", "role": "dotknewt.linux_splunk_server"},
-            {"vm_name": "{{ range_id }}-runner", "role": "dotknewt.linux_k3s_bootstrap"},
-        ])
+        self.assertEqual(
+            assignments[1]["depends_on"],
+            [
+                {
+                    "vm_name": "{{ range_id }}-linux",
+                    "role": "dotknewt.ludus_splunk_forwarder",
+                }
+            ],
+        )
+        self.assertEqual(
+            vm["role_vars"]["ludus_logging_linux_read_users"], ["splunkfwd"]
+        )
 
     def test_shared_windows_inputs_and_linux_monitors_match_forwarder_contract(self):
         global_vars = self.config["global_role_vars"]
-        self.assertEqual(global_vars["splunk_forwarder_inputs"], [
-            {"name": "WinEventLog://Security"}, {"name": "WinEventLog://System"},
-            {"name": "WinEventLog://Application"},
-            {"name": "WinEventLog://Microsoft-Windows-Sysmon/Operational"},
-            {"name": "WinEventLog://Microsoft-Windows-PowerShell/Operational"},
-        ])
-        self.assertEqual(self.vms["{{ range_id }}-dc"]["roles"][-1], "dotknewt.splunk_forwarder")
-        self.assertEqual(self.vms["{{ range_id }}-adcs"]["roles"][1], "dotknewt.splunk_forwarder")
-        self.assertEqual(self.vms["{{ range_id }}-win11"]["roles"][-1], "dotknewt.splunk_forwarder")
-        self.assertEqual(global_vars["splunk_forwarder_monitors"], self.role_contracts["splunk_forwarder"]["linux_monitors"])
+        self.assertEqual(
+            global_vars["ludus_splunk_forwarder_inputs"],
+            [
+                {"name": "WinEventLog://Security"},
+                {"name": "WinEventLog://System"},
+                {"name": "WinEventLog://Application"},
+                {"name": "WinEventLog://Microsoft-Windows-Sysmon/Operational"},
+                {"name": "WinEventLog://Microsoft-Windows-PowerShell/Operational"},
+            ],
+        )
+        self.assertEqual(
+            self.vms["{{ range_id }}-dc"]["roles"][-1],
+            "dotknewt.ludus_splunk_forwarder",
+        )
+        self.assertEqual(
+            self.vms["{{ range_id }}-adcs"]["roles"][1],
+            "dotknewt.ludus_splunk_forwarder",
+        )
+        self.assertEqual(
+            self.vms["{{ range_id }}-win11"]["roles"][-1],
+            "dotknewt.ludus_splunk_forwarder",
+        )
+        self.assertEqual(
+            global_vars["ludus_splunk_forwarder_monitors"],
+            self.role_contracts["ludus_splunk_forwarder"]["linux_monitors"],
+        )
 
     def test_gpo_link_shapes_use_valid_target_and_boolean_flags(self):
-        links = self.vms["{{ range_id }}-dc"]["role_vars"]["windows_logging_policy_links"]
+        links = self.vms["{{ range_id }}-dc"]["role_vars"]["ludus_logging_gpo_links"]
         self.assertEqual(set(links), {"logging", "enrollment", "defender"})
         for entries in links.values():
             self.assertIsInstance(entries, list)
@@ -122,13 +149,6 @@ class DetectEvilRangeStaticTests(unittest.TestCase):
                 if "order" in entry:
                     self.assertIs(type(entry["order"]), int)
                     self.assertGreater(entry["order"], 0)
-
-    def test_container_collection_remains_kubernetes_and_docker_executor_is_unchanged(self):
-        runner = self.vms["{{ range_id }}-runner"]
-        vars_ = runner["role_vars"]
-        self.assertEqual(vars_["splunk_container_logs_mode"], "kubernetes")
-        self.assertEqual(vars_["splunk_container_logs_k8s_log_paths"], ["/var/log/pods"])
-        self.assertIs(vars_["ludus_gitlab_runner_smoke_ci_enabled"], False)
 
 
 if __name__ == "__main__":

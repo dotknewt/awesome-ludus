@@ -1,31 +1,38 @@
-# from dotknewt/ludus-roles 71642b975f3bb29e1a48f7da1b876fe17f845cb2
-dotknewt.atomic_red_team:
+# from dotknewt/ludus-roles 5ea8a3671e9071df4dead7492905b2c9f12c0cf7
+dotknewt.ludus_atomic_red_team:
   - ansible.windows
-dotknewt.linux_gitlab_ce:
+dotknewt.ludus_bridge_promisq:
+  []
+dotknewt.ludus_docker:
+  []
+dotknewt.ludus_gitlab_ce:
   - community.general
-dotknewt.linux_gitlab_runner: []
-dotknewt.linux_install_docker: []
-dotknewt.linux_k3s_bootstrap: []
-dotknewt.linux_logging: []
-dotknewt.linux_splunk_server:
-  - community.general
-dotknewt.ludus_bridge_promisq: []
-dotknewt.ludus_install_malcolm:
+dotknewt.ludus_gitlab_runner:
+  []
+dotknewt.ludus_k3s_bootstrap:
+  []
+dotknewt.ludus_logging_gpo:
+  - ansible.windows
+dotknewt.ludus_logging_linux:
+  []
+dotknewt.ludus_malcolm:
   - ansible.posix
   - community.crypto
-dotknewt.ludus_install_minikube: []
-dotknewt.ludus_install_remnux: []
-dotknewt.ludus_install_sysmon:
-  - ansible.windows
-  - community.windows
+dotknewt.ludus_minikube:
+  []
 dotknewt.ludus_rearm_windows:
   - ansible.windows
-dotknewt.splunk_container_logs:
+dotknewt.ludus_remnux:
+  []
+dotknewt.ludus_splunk_container_logs:
   - kubernetes.core
-dotknewt.splunk_forwarder:
+dotknewt.ludus_splunk_forwarder:
   - ansible.windows
-dotknewt.windows_logging_policy:
+dotknewt.ludus_splunk_server:
+  - community.general
+dotknewt.ludus_sysinternals:
   - ansible.windows
-dotknewt.windows_sysinternals:
+  - community.windows
+dotknewt.ludus_sysmon:
   - ansible.windows
   - community.windows
