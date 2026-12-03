@@ -2,39 +2,42 @@
 
 ## Quick start
 
-1. Add the roles source: `ludus source add https://github.com/dotknewt/ludus-roles --all`
-2. Add this source, which also installs its templates: `ludus source add https://github.com/dotknewt/awesome-ludus --id awesome-ludus --force`
-3. Build the Ludus templates: `ludus templates build`
-4. Apply a blueprint: `ludus blueprint apply awesome-ludus/detect-evil --target-range detect-evil`
-5. Deploy the range: `ludus range deploy -r detect-evil`
+1. Add this source: `ludus source add https://github.com/dotknewt/awesome-ludus --id awesome-ludus`.
+   In the installer, select **Detect Evil** and the templates listed in its
+   [range configuration](blueprints/detect-evil/range-config.yml), including
+   the router template. Ludus installs the blueprint's declared Ansible roles
+   and collections automatically.
+2. Build the templates with `ludus templates build` and wait until the
+   required images are ready (`ludus templates list`).
+3. Create a range from the blueprint:
+   `ludus range create -r detect-evil -n "Detect Evil" --from-blueprint awesome-ludus/detect-evil`.
+4. Deploy the range: `ludus range deploy -r detect-evil`.
 
-## Prerequisites: roles source
+## Prerequisites
 
-The reusable Ansible roles are distributed by the separate
-[dotknewt/ludus-roles](https://github.com/dotknewt/ludus-roles) source.
-Register it before deploying a blueprint:
+Use a Ludus 2 server and CLI with
+[source and git submodule support](https://docs.ludus.cloud/docs/using-ludus/sources#submodules).
+Build the templates referenced by your blueprint before deploying its range.
 
-```sh
-ludus source add https://github.com/dotknewt/ludus-roles --all
-```
+## Related sources
 
-Each blueprint's `requirements.yml` also declares the `dotknewt.*` roles it
-uses, with the role repository as `src` and a pinned tag as `version`.
+- [ludus-templates](https://github.com/dotknewt/ludus-templates) provides the
+  same Packer templates as a standalone source.
+- [ludus-roles](https://github.com/dotknewt/ludus-roles) provides the reusable
+  Ansible roles for standalone installation. You do not need to register it
+  to install a blueprint from awesome-ludus.
 
 ## Templates
 
 The Packer templates ship with this source under `templates/`. That directory
 is a git submodule of
 [dotknewt/ludus-template-files](https://github.com/dotknewt/ludus-template-files);
-Ludus fetches it when it registers this source. Registering installs the
-template definitions; build the images separately:
+Ludus fetches it when it registers this source. The installer adds the
+selected template definitions; build the images separately:
 
 ```sh
 ludus templates build
 ```
-
-The same templates are available without the blueprints from the
-[dotknewt/ludus-templates](https://github.com/dotknewt/ludus-templates) source.
 
 For a working copy, clone with `git clone --recurse-submodules`, or run
 `git submodule update --init` in an existing checkout. Change a template in
@@ -49,14 +52,17 @@ blueprints against the names found in `templates/`. Regenerate
 from the `ludus-roles` source when its role catalogue or contracts change, and
 update each fixture header to the source commit SHA.
 
-## Requirements and role sources
+## Blueprint requirements
 
-- Declare upstream Ansible roles and collections in each blueprint's
-  `requirements.yml`. Do not add a version to an upstream role; see
-  `docs/instructions/ludus-authoring.md`. Off-Galaxy roles must include `src`.
-- Reusable `dotknewt.*` roles come from the per-role repositories behind the
-  `ludus-roles` source. Declare each one a blueprint uses with `name`,
-  `src: https://github.com/dotknewt/<role_name>` and an exact tag as `version`.
+Ludus installs external Ansible roles and collections from the blueprint's
+`requirements.yml` when you add the blueprint from this source.
+
+- Declare upstream roles and collections in `requirements.yml` and follow the
+  [version rules in the authoring guide](docs/instructions/ludus-authoring.md#reusable-role-design).
+  Off-Galaxy roles must include `src`.
+- Declare each reusable `dotknewt.*` role with its namespaced `name`,
+  `src: https://github.com/dotknewt/<role_name>`, and an exact version tag or
+  an existing `release-<MAJOR>` branch as `version`.
 - Blueprint-specific roles belong in `ansible/roles/` and must include
   `meta/version.yml`.
 
