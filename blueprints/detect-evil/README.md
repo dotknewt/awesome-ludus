@@ -55,6 +55,11 @@ role does this. It supports single-node Ludus only.
    Replace `3` with the range's numeric `range_second_octet` allocation
    (1-254), not its textual range ID. This example selects `vmbr1003`
    (`1000 + 3`).
+
+   `range_second_octet` is a Ludus range variable with no command of its own.
+   It is the second octet of the range network, shown in the RANGE NETWORK
+   column of `ludus range accessible`: a range on `10.3.0.0/16` has
+   allocation `3`.
 3. Check that the hook exists and is executable (again for allocation `3`):
 
    ```sh
