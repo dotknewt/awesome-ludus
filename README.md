@@ -3,10 +3,10 @@
 ## Quick start
 
 1. Add the roles source: `ludus source add https://github.com/dotknewt/ludus-roles --all`
-2. Add this source, which also installs its templates: `ludus source add https://github.com/dotknewt/awesome-ludus-sauce.git --id awesome-ludus-sauce --force`
+2. Add this source, which also installs its templates: `ludus source add https://github.com/dotknewt/awesome-ludus --id awesome-ludus --force`
 3. Build the Ludus templates: `ludus templates build`
-4. Apply a blueprint: `ludus blueprint apply awesome-ludus-sauce/constructing-defense --target-range condef`
-5. Deploy the range: `ludus range deploy -r condef`
+4. Apply a blueprint: `ludus blueprint apply awesome-ludus/detect-evil --target-range detect-evil`
+5. Deploy the range: `ludus range deploy -r detect-evil`
 
 ## Prerequisites: roles source
 
