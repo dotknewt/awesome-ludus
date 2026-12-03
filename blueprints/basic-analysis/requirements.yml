@@ -1,0 +1,9 @@
+# requirements.yml: external dependencies for the detect-evil blueprint.
+# dotknewt.* roles are fetched from the main branch of their own repositories.
+# Roles they require (their meta/requirements.yml) are fetched with them.
+
+---
+
+roles:
+  - name: dotknewt.ludus_sysinternals
+    src: https://github.com/dotknewt/ludus_sysinternals

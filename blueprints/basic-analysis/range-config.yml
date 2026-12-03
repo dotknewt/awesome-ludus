@@ -1,0 +1,27 @@
+defaults:
+  enable_dynamic_wallpaper: false
+  snapshot_with_RAM: false
+  stale_hours: 0
+  timezone: Europe/Oslo
+  ad_domain_functional_level: WinThreshold
+  ad_forest_functional_level: WinThreshold
+
+ludus:
+  - vm_name: "{{ range_id }}-win11"
+    hostname: "{{ range_id }}-win11"
+    template: windows-11-25h2-x64-no-enterprise-template
+    vlan: 10
+    ip_last_octet: 1
+    ram_gb: 16
+    cpus: 8
+    windows:
+      sysprep: false
+    roles:
+      - dotknewt.ludus_sysinternals
+
+router:
+  template: debian-13-x64-no-server-template
+  vm_name: '{{ range_id }}-router'
+  hostname: '{{ range_id }}-router'
+  ram_gb: 2
+  cpus: 1
