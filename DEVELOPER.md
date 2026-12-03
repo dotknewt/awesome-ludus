@@ -1,0 +1,60 @@
+# Developing awesome-ludus
+
+This file covers work on the blueprints and tests in this repository. Work on
+a template or a reusable role is documented in the repository that owns it:
+
+- Templates: [ludus-template-files DEVELOPER.md](https://github.com/dotknewt/ludus-template-files/blob/main/DEVELOPER.md)
+- Reusable roles: [ludus-roles DEVELOPER.md](https://github.com/dotknewt/ludus-roles/blob/main/DEVELOPER.md)
+
+## Working copy
+
+Clone with `git clone --recurse-submodules`, or run
+`git submodule update --init` in an existing checkout. `templates/` is a
+submodule of ludus-template-files; this repository only stores the pointer.
+After a template change is pushed there, update the pointer here:
+
+```sh
+git submodule update --remote templates
+git add templates
+git commit -m "Update templates"
+```
+
+## Blueprint documentation
+
+Each blueprint has a `README.md` in its own directory, linked from the
+blueprint table in the root [README](README.md). Put there everything a user
+must know to use the blueprint correctly, even when another repository owns
+the detail (for example a role that has to be run on the Ludus host). State
+the required steps in the blueprint README and link to the owning repository
+for reference material. Notes for people changing a blueprint go in a
+`DEVELOPER.md` next to it.
+
+## Blueprint requirements
+
+Ludus installs external Ansible roles and collections from the blueprint's
+`requirements.yml` when the blueprint is added from this source.
+
+- Declare upstream roles and collections in `requirements.yml` and follow the
+  [version rules in the authoring guide](docs/instructions/ludus-authoring.md#reusable-role-design).
+  Off-Galaxy roles must include `src`.
+- Declare each reusable `dotknewt.*` role with its namespaced `name`,
+  `src: https://github.com/dotknewt/<role_name>`, and an exact version tag or
+  an existing `release-<MAJOR>` branch as `version`.
+- Blueprint-specific roles belong in `ansible/roles/` and must include
+  `meta/version.yml`.
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+Blueprints reference templates by their Packer `vm_name` (for example
+`windows-server-2022-x64-no-standard-template`). Ludus does not check that the
+templates exist, so `tests/test_blueprint_templates_static.py` compares the
+blueprints against the names found in `templates/`.
+
+Regenerate `tests/fixtures/ludus_roles.yml` and
+`tests/fixtures/ludus_role_contracts.yml` from the `ludus-roles` source when
+its role catalogue or contracts change, and update each fixture header to the
+source commit SHA.
