@@ -69,11 +69,7 @@ def requirements(blueprint):
 def role_entries(blueprint):
     path = ROOT / "blueprints" / blueprint / "requirements.yml"
     data = (yaml.safe_load(path.read_text()) if path.exists() else {}) or {}
-    return {
-        item["name"]: item
-        for item in data.get("roles", []) or []
-        if isinstance(item, dict) and isinstance(item.get("name"), str)
-    }
+    return [item for item in data.get("roles", []) or [] if isinstance(item, dict)]
 
 
 def role_entry_problems(blueprint, item):
@@ -98,6 +94,12 @@ def role_entry_problems(blueprint, item):
     ):
         problems.append("version, when set, must be a non-empty git ref")
     return problems
+
+
+def blueprint_role_problems(blueprint, items):
+    return [
+        problem for item in items for problem in role_entry_problems(blueprint, item)
+    ]
 
 
 def vendored_roles():
@@ -195,29 +197,25 @@ class BlueprintRolesStatic(unittest.TestCase):
         fixture = set(fixture_roles())
         for blueprint, (_, refs) in blueprints().items():
             entries = role_entries(blueprint)
+            entries_by_name = {
+                item["name"]: item
+                for item in entries
+                if isinstance(item.get("name"), str)
+            }
             for ref in sorted(set(refs) & fixture):
                 with self.subTest(blueprint=blueprint, role=ref):
                     self.assertIn(
                         ref,
-                        entries,
+                        entries_by_name,
                         f"blueprint {blueprint} uses ludus-roles role {ref} "
                         "without declaring it in requirements.yml",
                     )
-            for name, item in sorted(entries.items()):
+            for problem in blueprint_role_problems(blueprint, entries):
+                self.fail(problem)
+            for name, item in sorted(entries_by_name.items()):
                 if name not in fixture:
                     continue
                 with self.subTest(blueprint=blueprint, declared=name):
-                    self.assertEqual(
-                        role_entry_problems(blueprint, item),
-                        [],
-                    )
-                    self.assertIn("name", item)
-                    self.assertIn("src", item)
-                    self.assertLessEqual(
-                        set(item),
-                        {"name", "src", "version"},
-                        f"blueprint {blueprint} has unsupported keys for {name}",
-                    )
                     self.assertEqual(
                         item["src"],
                         "https://github.com/dotknewt/" + name.split(".", 1)[1],
@@ -247,6 +245,22 @@ class BlueprintRolesStatic(unittest.TestCase):
                 },
             ),
             [],
+        )
+
+    def test_blueprint_scan_rejects_non_fixture_empty_version(self):
+        problems = blueprint_role_problems(
+            "detect-evil",
+            [
+                {
+                    "name": "dotknewt.not_in_fixture",
+                    "src": "https://github.com/dotknewt/not_in_fixture",
+                    "version": "",
+                }
+            ],
+        )
+        self.assertIn(
+            "version, when set, must be a non-empty git ref",
+            problems,
         )
 
     def test_ludus_roles_not_vendored_here(self):
