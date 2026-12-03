@@ -39,6 +39,16 @@
     - Depends on a deployed Windows logging pipeline and representative unfiltered logs. Keep every exclusion disabled until explicitly approved; this item does not authorize live evaluation or enabling filters.
     - See [Windows Splunk design](superpowers/specs/2026-10-20-ludus-windows-splunk-logging-design.md).
 
+## Tests
+- [ ] **TESTS-001 - proposed:** Stop repository-wide tests from hardcoding blueprint names, so deleting or renaming a blueprint does not break the suite.
+    - Outcome: `python3 -m unittest discover -s tests` passes or fails on the blueprints that exist. Removing or renaming a blueprint directory needs no edit under `tests/`.
+    - Evidence (2026-12-03): `tests/test_constructing_defense_static.py` sets `BLUEPRINT = ROOT / "blueprints" / "constructing-defense"` and reads its `range-config.yml` in `setUpClass`. That blueprint no longer exists, so the class errors on every run. The generic tests (`test_blueprint_roles_static.py`, `test_blueprint_templates_static.py`) already discover blueprints with `blueprints/*/range-config.yml` and are not affected.
+    - Scope: tests under `tests/` that name one blueprint; the `KNOWN_MISSING` allowlist in `tests/test_blueprint_templates_static.py`, which is keyed by blueprint name; how per-blueprint suites in `blueprints/<id>/tests/` are discovered and run; the test commands in `DEVELOPER.md`.
+    - Confirmed requirements: rules that apply to every blueprint stay in `tests/` and iterate over the blueprints found on disk. Contracts specific to one blueprint live in `blueprints/<id>/tests/`, so they are deleted or renamed together with the blueprint.
+    - Acceptance: no file under `tests/` contains a literal blueprint ID outside fixtures built by the test itself; a check fails when an allowlist names a blueprint that does not exist; one documented command runs the repository-wide tests and every blueprint's own suite; renaming `detect-evil` in a scratch copy leaves the repository-wide suite green.
+    - Open questions: whether the constructing-defense contracts (bridge role ordered before Malcolm, README documents the bridge hook) are still wanted for `detect-evil`, which no longer assigns `ludus_bridge_promisq` in its range config, or should be dropped with the test file; whether per-blueprint suites should be picked up by one discovery entry point or by a small runner script.
+    - Not part of this item: the errors in `test_role_metadata_static.py` and `test_role_version_static.py`, which come from the missing `ansible/roles` directory rather than from a blueprint name.
+
 ## Range configs
 - [x] **RANGE-001 — done (repository scope):** Re-review and fix `blueprints/detect-evil/range-config.yml` after ROLES-001.
     - Dependency: ROLES-001 must be completed before this follow-up begins; reassess the then-current config rather than blindly applying earlier review snippets.
