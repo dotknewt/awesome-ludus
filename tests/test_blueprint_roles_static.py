@@ -93,7 +93,10 @@ def role_entry_problems(blueprint, item):
     if "version" in item and (
         not isinstance(item["version"], str) or not item["version"]
     ):
-        problems.append("version, when set, must be a non-empty git ref")
+        problems.append(
+            f"blueprint {blueprint} role entry {name}: "
+            "version, when set, must be a non-empty git ref"
+        )
     return problems
 
 
@@ -236,6 +239,7 @@ class BlueprintRolesStatic(unittest.TestCase):
             },
         )
         self.assertIn(
+            "blueprint detect-evil role entry dotknewt.example: "
             "version, when set, must be a non-empty git ref",
             problems,
         )
@@ -266,6 +270,8 @@ class BlueprintRolesStatic(unittest.TestCase):
                 set(fixture_roles()),
             )
             self.assertIn(
+                f"blueprint {blueprint_dir.name} role entry "
+                "dotknewt.not_in_fixture: "
                 "version, when set, must be a non-empty git ref",
                 problems,
             )

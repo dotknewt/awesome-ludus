@@ -12,8 +12,9 @@ templates through the separately registered templates-only source. Keep only the
 nine blueprint-specific `role_*` roles vendored under `ansible/roles/` here.
 Declare upstream Galaxy roles and collections in each blueprint's
 `requirements.yml`. Since 2026-12-03 (ROLES-002) blueprints also declare the
-`ludus-roles` roles they use, with a git `src` and a pinned tag; statements
-below that say otherwise are historical.
+`ludus-roles` roles they use, with `name` and a git `src`; `version` is optional,
+may be any git ref, and is set only to hold a role back. Statements below that
+say otherwise are historical.
 
 This keeps standalone role reuse independent from blueprint distribution while
 preserving the current source's convenience for blueprint-specific roles. The

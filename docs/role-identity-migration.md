@@ -14,9 +14,11 @@ change role variable APIs.
 - Use `dotknewt.<role_name>` for roles supplied by ludus-roles and for the
   vendored `role_*` roles.
 - List each ludus-roles identity a blueprint uses in its `requirements.yml`
-  with `name`, `src: https://github.com/dotknewt/<role_name>` and an exact tag
-  as `version`, next to the upstream roles and collections.
-- Every role has a digits-only semver in `meta/version.yml`. A role change
+  with `name` and `src: https://github.com/dotknewt/<role_name>`; `version` is
+  optional, may be any git ref, and is set only to hold a role back, next to
+  the upstream roles and collections.
+- Every `role_*` role vendored in this repository under `ansible/roles/` has a
+  digits-only semver in `meta/version.yml`. A change to one of those roles
   requires a strictly greater version.
 
 ## Historical identities
