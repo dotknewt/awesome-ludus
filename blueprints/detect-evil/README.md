@@ -56,10 +56,16 @@ role does this. It supports single-node Ludus only.
    (1-254), not its textual range ID. This example selects `vmbr1003`
    (`1000 + 3`).
 
-   `range_second_octet` is a Ludus range variable with no command of its own.
-   It is the second octet of the range network, shown in the RANGE NETWORK
-   column of `ludus range accessible`: a range on `10.3.0.0/16` has
-   allocation `3`.
+   `range_second_octet` is an undocumented Ludus range variable. Its value
+   is the range number, which this command prints for the range created
+   above:
+
+   ```sh
+   ludus range list --details -r detect-evil --json | jq ".rangeNumber"
+   ```
+
+   It is also the second octet of the range network: a range on
+   `10.3.0.0/16` has range number `3`.
 3. Check that the hook exists and is executable (again for allocation `3`):
 
    ```sh
