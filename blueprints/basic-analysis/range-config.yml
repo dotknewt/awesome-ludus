@@ -9,7 +9,7 @@ defaults:
 ludus:
   - vm_name: "{{ range_id }}-flare"
     hostname: "{{ range_id }}-flare"
-    template: no-flare-vm-template
+    template: flarevm-no-template
     vlan: 10
     ip_last_octet: 1
     ram_gb: 64
