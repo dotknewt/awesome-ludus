@@ -7,5 +7,5 @@
 roles:
   - name: dotknewt.ludus_sysinternals
     src: https://github.com/dotknewt/ludus_sysinternals
-  - name: badsectorlabs.ludus_flarevm
-    src: https://github.com/badsectorlabs/ludus_flarevm
+  - name: dotknewt.ludus_flarevm
+    src: https://github.com/dotknewt/ludus_flarevm
