@@ -35,4 +35,4 @@
 
 ### New
 - [ ] https://github.com/FNNDSC/ansible-gnome-remote-desktop
-- [ ] 
+- [ ] Extend ludus_splunk_server to generate an `Encryption Key` (https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/set-up-and-connect-to-splunk-mcp-server/manage-encrypted-tokens-for-splunk-mcp-server)
