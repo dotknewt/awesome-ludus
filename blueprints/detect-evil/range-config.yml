@@ -44,7 +44,6 @@ ludus:
     roles:
       - dotknewt.ludus_malcolm
     role_vars:
-      # Existing Constructing Defense lab credential; replace outside this lab.
       ludus_malcolm_admin_username: localuser
       ludus_malcolm_admin_password: "password"
       ludus_malcolm_capture_enabled: true
@@ -180,10 +179,10 @@ ludus:
     cpus: 2
     linux:
       packages:
-        - vim # optional
+        - vim
         - curl
         - ca-certificates
-        - bash-completion # optional
+        - bash-completion
         - git
         - make
         - pipx
