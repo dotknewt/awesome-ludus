@@ -60,6 +60,9 @@ __pycache__/
 /.tmp/
 # worktrees
 .worktrees/
+# Skills installed per docs/instructions/agent-setup.md
+/.agents/skills/
+/skills-lock.json
 # BEGIN oh-my-opencode-slim worktrees
 .slim/worktrees/
 .slim/worktrees.json

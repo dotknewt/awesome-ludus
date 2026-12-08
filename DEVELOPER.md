@@ -38,6 +38,14 @@ Ludus installs external Ansible roles and collections from the blueprint's
 - Blueprint-specific roles belong in `ansible/roles/` and must include
   `meta/version.yml`.
 
+## Agent setup
+
+`opencode.json` starts the Ludus MCP server for OpenCode sessions in this
+checkout. It reads the server URL and API key from two files in `~/.secrets/`.
+To create them and to install the Ludus skills, hand
+[docs/instructions/agent-setup.md](docs/instructions/agent-setup.md) to your
+agent or follow it yourself.
+
 ## Tests
 
 ```sh
