@@ -5,6 +5,10 @@
 Ludus is an isolated lab environment for research, development and testing; Insecure configurations are *by design*.
 - Disabling/Deactivating/Inactive Defender
 
+## Agent setup
+
+When the `ludus-mcp` tools or the Ludus skills (`range-config`, `ludus-cli`, `environment-guide`, troubleshooting) are missing from your session, follow [docs/instructions/agent-setup.md](docs/instructions/agent-setup.md).
+
 ## Ludus skill documentation accuracy
 
 When reviewing, adding, or creating Ludus skills, follow [the official documentation verification instructions](docs/instructions/ludus-skill-documentation.md). Verify factual guidance against current official Ludus documentation before completing the work.
