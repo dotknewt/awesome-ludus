@@ -34,8 +34,5 @@
 - [ ] Configure an appropriate default date-time format so search results display like `2026-10-21T15:30:54.825+02:00`, not `10/21/26 3:30:54.825 PM`
 
 ### New
-- [ ] Create or reuse existing kubernetes installer role (https://github.com/NetPenguins/ludus_k3s)
-- [ ] Create gitlab builder/runner/worker roles (targeting docker/kubernetes as well as "native")
-- [ ] Create ludus role for https://github.com/S3N4T0R-0X0/BEAR-C2
-- [ ] Improve existing flarevm role using official documentation: https://github.com/mandiant/flare-vm
-- [ ] Improve existing commandovm role using official documentation: https://github.com/mandiant/commando-vm
+- [ ] https://github.com/FNNDSC/ansible-gnome-remote-desktop
+- [ ] 
