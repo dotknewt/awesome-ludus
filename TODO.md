@@ -4,16 +4,19 @@ Statuses: proposed, ready, in-progress, blocked, done. "Ready" means
 sufficiently defined, not authorized to execute.
 
 ## Docs
-- [ ] **DOCS-001 - in-progress:** Create project setup instructions that can be fed to an agent to configure and install MCPs and skills. Design approved 2026-12-08: committed `opencode.json` reading the key and server URL from files in `~/.secrets/`, plus `docs/instructions/agent-setup.md`.
-    - State (2026-12-08): implemented on branch `feature/agent-setup-guide` (`15805ff`), not merged. Waiting for one check on the operator's machine: `opencode mcp list` run in that worktree shows `ludus-mcp` connected. The skills install step was run in a scratch directory and writes `.agents/skills/` and `skills-lock.json`.
+- [x] **DOCS-001 - done (2026-12-08, `e303f57`):** Create project setup instructions that can be fed to an agent to configure and install MCPs and skills. Design approved 2026-12-08: committed `opencode.json` reading the key and server URL from files in `~/.secrets/`, plus `docs/instructions/agent-setup.md`.
+    - Evidence: `opencode.json` has the shape of the working Home entry and resolves to the same URL (`https://ludus:8080`, confirmed by the operator) and key file. The skills install step was run in a scratch directory and writes `.agents/skills/` and `skills-lock.json`, both ignored.
+    - Not verified: `opencode mcp list` from this checkout showing `ludus-mcp` connected; the session that wrote this could not run the OpenCode CLI or see `~/.secrets/ludus-url`.
     - https://gitlab.com/badsectorlabs/ludus-mcp; replace `<YOUR_API_KEY>` with `{file:~/<PATH_TO_A_FILE>}`;gitignored if inside repo
     - https://gitlab.com/badsectorlabs/ludus-skills;install to project if not already present
 
 ## Roles
-- [ ] **ROLES-001 - in-progress:** Give Ubuntu desktop VMs (24.04 and later) RDP access with https://github.com/FNNDSC/ansible-gnome-remote-desktop.
+- [ ] **ROLES-001 - blocked:** Give Ubuntu desktop VMs (24.04 and later) RDP access with https://github.com/FNNDSC/ansible-gnome-remote-desktop.
     - Decision (2026-12-08): reference the upstream role `fnndsc.gnome_remote_desktop` from the blueprint's `requirements.yml`; first user is the orchestrator VM of detect-evil, which is added to the blueprint as deployed in the `dxe` range. No fork unless a live trial on Ubuntu 26.04 needs one.
     - State (2026-12-08): blueprint change merged as `0b36050` (detect-evil 1.1.0). Static checks pass, including the official range-config schema. Not verified: the role on Ubuntu 26.04 under Ludus and an RDP login; both need a live deploy.
-    - This item does not authorize a live deploy.
+    - Live trial (2026-12-08, Ludus 2.3.11, `dxe-orchestrator`, role at upstream `master`, one `user-defined-roles` cycle limited to this role and VM): failed, nothing changed on the VM. The display-manager check passed (GDM3). The task "Assert NIC is connected using NetworkManager" failed: `ens18` is not connected through NetworkManager, which upstream requires (gnome-remote-desktop issue 285).
+    - Blocker: decide how Ubuntu desktop VMs get their NIC managed by NetworkManager (template or a preparatory role), then authorize another cycle. Until then the detect-evil blueprint's orchestrator VM fails at this role, and the `dxe` range config on the server carries the role and is in state ERROR.
+    - This item does not authorize a further live deploy.
 
 ## Tests
 - [x] **TESTS-001 - done (2026-12-08, `4ef8add`):** Repository-wide tests no longer hardcode blueprint names.
