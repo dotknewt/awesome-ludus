@@ -5,12 +5,14 @@ sufficiently defined, not authorized to execute.
 
 ## Docs
 - [ ] **DOCS-001 - in-progress:** Create project setup instructions that can be fed to an agent to configure and install MCPs and skills. Design approved 2026-12-08: committed `opencode.json` reading the key and server URL from files in `~/.secrets/`, plus `docs/instructions/agent-setup.md`.
+    - State (2026-12-08): implemented on branch `feature/agent-setup-guide` (`15805ff`), not merged. Waiting for one check on the operator's machine: `opencode mcp list` run in that worktree shows `ludus-mcp` connected. The skills install step was run in a scratch directory and writes `.agents/skills/` and `skills-lock.json`.
     - https://gitlab.com/badsectorlabs/ludus-mcp; replace `<YOUR_API_KEY>` with `{file:~/<PATH_TO_A_FILE>}`;gitignored if inside repo
     - https://gitlab.com/badsectorlabs/ludus-skills;install to project if not already present
 
 ## Roles
 - [ ] **ROLES-001 - in-progress:** Give Ubuntu desktop VMs (24.04 and later) RDP access with https://github.com/FNNDSC/ansible-gnome-remote-desktop.
     - Decision (2026-12-08): reference the upstream role `fnndsc.gnome_remote_desktop` from the blueprint's `requirements.yml`; first user is the orchestrator VM of detect-evil, which is added to the blueprint as deployed in the `dxe` range. No fork unless a live trial on Ubuntu 26.04 needs one.
+    - State (2026-12-08): blueprint change merged as `0b36050` (detect-evil 1.1.0). Static checks pass, including the official range-config schema. Not verified: the role on Ubuntu 26.04 under Ludus and an RDP login; both need a live deploy.
     - This item does not authorize a live deploy.
 
 ## Tests
