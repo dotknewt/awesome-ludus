@@ -8,6 +8,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 RANGE_PATH = Path(__file__).resolve().parents[1] / "range-config.yml"
+REQUIREMENTS_PATH = Path(__file__).resolve().parents[1] / "requirements.yml"
 ROLE_CONTRACTS_PATH = ROOT / "tests" / "fixtures" / "ludus_role_contracts.yml"
 
 
@@ -19,6 +20,7 @@ class DetectEvilRangeStaticTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.config = load_yaml(RANGE_PATH)
+        cls.requirements = load_yaml(REQUIREMENTS_PATH)
         cls.role_contracts = load_yaml(ROLE_CONTRACTS_PATH)
         cls.vms = {vm["vm_name"]: vm for vm in cls.config["ludus"]}
 
@@ -105,6 +107,31 @@ class DetectEvilRangeStaticTests(unittest.TestCase):
         self.assertEqual(
             vm["role_vars"]["ludus_logging_linux_read_users"], ["splunkfwd"]
         )
+
+    def test_orchestrator_provides_gnome_remote_desktop_contract(self):
+        vm = self.vms["{{ range_id }}-orchestrator"]
+        self.assertEqual(vm["template"], "ubuntu-26.04-x64-no-desktop-template")
+        self.assertEqual(
+            [self.role_name(item) for item in vm["roles"]],
+            [
+                "dotknewt.ludus_splunk_forwarder",
+                "dotknewt.ludus_logging_linux",
+                "fnndsc.gnome_remote_desktop",
+            ],
+        )
+        self.assertTrue(vm["role_vars"]["gnome_remote_desktop_rdp_username"])
+        self.assertTrue(vm["role_vars"]["gnome_remote_desktop_rdp_password"])
+
+        role = next(
+            role
+            for role in self.requirements["roles"]
+            if role["name"] == "fnndsc.gnome_remote_desktop"
+        )
+        self.assertEqual(
+            role["src"],
+            "https://github.com/FNNDSC/ansible-gnome-remote-desktop",
+        )
+        self.assertNotIn("version", role)
 
     def test_shared_windows_inputs_and_linux_monitors_match_forwarder_contract(self):
         global_vars = self.config["global_role_vars"]

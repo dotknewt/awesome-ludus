@@ -36,3 +36,5 @@ roles:
     src: https://github.com/dotknewt/ludus_sysinternals
   - name: dotknewt.ludus_sysmon
     src: https://github.com/dotknewt/ludus_sysmon
+  - name: fnndsc.gnome_remote_desktop
+    src: https://github.com/FNNDSC/ansible-gnome-remote-desktop

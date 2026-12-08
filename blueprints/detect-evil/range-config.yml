@@ -202,6 +202,41 @@ ludus:
       ludus_logging_linux_read_users:
         - splunkfwd
 
+  - vm_name: "{{ range_id }}-orchestrator"
+    hostname: "{{ range_id }}-orchestrator"
+    template: ubuntu-26.04-x64-no-desktop-template
+    vlan: 10
+    ip_last_octet: 100
+    ram_gb: 8
+    cpus: 4
+    linux:
+      packages:
+        - vim
+        - curl
+        - ca-certificates
+        - bash-completion
+        - git
+        - make
+        - pipx
+        - ncat
+    roles:
+      - name: dotknewt.ludus_splunk_forwarder
+        depends_on:
+          - vm_name: '{{ range_id }}-splunk'
+            role: dotknewt.ludus_splunk_server
+      - name: dotknewt.ludus_logging_linux
+        depends_on:
+          - vm_name: '{{ range_id }}-orchestrator'
+            role: dotknewt.ludus_splunk_forwarder
+      - fnndsc.gnome_remote_desktop
+    role_vars:
+      ludus_logging_linux_read_users:
+        - splunkfwd
+      # RDP gate credentials for gnome-remote-desktop; lab values. The desktop
+      # login itself uses the VM's own account.
+      gnome_remote_desktop_rdp_username: rdpuser
+      gnome_remote_desktop_rdp_password: "Temp1234!!"
+
 router:
   template: debian-13-x64-no-server-template
   vm_name: '{{ range_id }}-router'

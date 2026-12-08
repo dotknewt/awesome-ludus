@@ -2,7 +2,8 @@
 
 Detection-engineering lab with an Active Directory domain, AD CS ESC1, Splunk
 SIEM, Malcolm network monitoring, Sysmon and Windows event forwarding, plus a
-Linux host with audit logging.
+Linux host with audit logging and an Ubuntu desktop host with remote desktop
+access.
 
 ## Deploy
 
@@ -26,7 +27,20 @@ templates named in `range-config.yml` automatically.
 | `<range_id>-adcs` | `windows-server-2025-x64-no-standard-template` | AD CS with ESC1 |
 | `<range_id>-win11` | `windows-11-25h2-x64-no-enterprise-template` | Workstation |
 | `<range_id>-linux` | `debian-13-x64-no-server-template` | Linux host with audit logging |
+| `<range_id>-orchestrator` | `ubuntu-26.04-x64-no-desktop-template` | Ubuntu desktop with GNOME remote desktop over RDP |
 | `<range_id>-router` | `debian-13-x64-no-server-template` | Range router |
+
+## Remote desktop
+
+RDP is available on port 3389 of the `<range_id>-orchestrator` VM. First use
+the RDP credentials `rdpuser` / `Temp1234!!`, then log in to GDM with the VM's
+own account. The GNOME session is transient and ends when the client
+disconnects.
+
+This uses the upstream
+[`fnndsc.gnome_remote_desktop`](https://github.com/FNNDSC/ansible-gnome-remote-desktop)
+role, which declares Ubuntu 24.04 and Debian 13 only. Its use on Ubuntu 26.04
+is not yet verified on a live range.
 
 ## Required: configure the host packet capture bridge
 
