@@ -59,6 +59,8 @@ ludus:
     roles:
       - dotknewt.ludus_splunk_server
     role_vars:
+      ludus_splunk_server_admin_user: "admin"
+      ludus_splunk_server_admin_password: "admin"
       ludus_splunk_server_hec_enabled: true
       ludus_splunk_server_hec_validate: false
       ludus_splunk_server_hec_app: ludus_hec
