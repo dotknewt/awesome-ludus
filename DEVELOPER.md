@@ -41,12 +41,13 @@ Ludus installs external Ansible roles and collections from the blueprint's
 ## Tests
 
 ```sh
-python3 -m unittest discover -s tests
-python3 -m unittest discover -s blueprints/detect-evil/tests
+.venv/bin/python scripts/run_tests.py
 ```
 
-The first command runs the repository-wide tests; each blueprint keeps its
-own suite in `blueprints/<id>/tests/`.
+Create the environment first using
+[instructions/dev-tools.instructions.md](instructions/dev-tools.instructions.md).
+The runner executes the repository-wide suite and each blueprint suite that
+exists. Each blueprint keeps its own suite in `blueprints/<id>/tests/`.
 
 Blueprints reference templates by their Packer `vm_name` (for example
 `windows-server-2022-x64-no-standard-template`). Ludus does not check that the

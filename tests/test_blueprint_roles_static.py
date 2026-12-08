@@ -231,7 +231,7 @@ class BlueprintRolesStatic(unittest.TestCase):
 
     def test_role_entry_problems_rejects_empty_version(self):
         problems = role_entry_problems(
-            "detect-evil",
+            "example-blueprint",
             {
                 "name": "dotknewt.example",
                 "src": "https://github.com/dotknewt/example",
@@ -239,7 +239,7 @@ class BlueprintRolesStatic(unittest.TestCase):
             },
         )
         self.assertIn(
-            "blueprint detect-evil role entry dotknewt.example: "
+            "blueprint example-blueprint role entry dotknewt.example: "
             "version, when set, must be a non-empty git ref",
             problems,
         )
@@ -247,7 +247,7 @@ class BlueprintRolesStatic(unittest.TestCase):
     def test_role_entry_problems_accepts_missing_version(self):
         self.assertEqual(
             role_entry_problems(
-                "detect-evil",
+                "example-blueprint",
                 {
                     "name": "dotknewt.example",
                     "src": "https://github.com/dotknewt/example",

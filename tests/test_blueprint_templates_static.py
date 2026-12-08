@@ -26,6 +26,18 @@ VM_NAME = re.compile(
 KNOWN_MISSING = {}
 
 
+def validate_known_missing_blueprints(known_missing, blueprints):
+    existing = set(blueprints)
+    referenced = {
+        blueprint for allowed in known_missing.values() for blueprint in allowed
+    }
+    unknown = sorted(referenced - existing)
+    if unknown:
+        raise AssertionError(
+            "KNOWN_MISSING names blueprint(s) that do not exist: " + ", ".join(unknown)
+        )
+
+
 def provided_templates():
     directories = (
         sorted(
@@ -94,6 +106,7 @@ class BlueprintTemplatesStatic(unittest.TestCase):
     def test_known_missing_is_still_missing(self):
         provided = provided_templates()
         blueprints = blueprint_templates()
+        validate_known_missing_blueprints(KNOWN_MISSING, blueprints)
         for name, allowed in sorted(KNOWN_MISSING.items()):
             with self.subTest(template=name):
                 self.assertNotIn(
@@ -107,6 +120,16 @@ class BlueprintTemplatesStatic(unittest.TestCase):
                     allowed,
                     f"blueprints referencing {name} differ from KNOWN_MISSING; update the allowlist",
                 )
+
+    def test_known_missing_rejects_unknown_blueprint(self):
+        with self.assertRaisesRegex(
+            AssertionError,
+            r"KNOWN_MISSING names blueprint\(s\) that do not exist: ghost-blueprint",
+        ):
+            validate_known_missing_blueprints(
+                {"missing-template": {"ghost-blueprint"}},
+                {"actual-blueprint": set()},
+            )
 
 
 if __name__ == "__main__":
