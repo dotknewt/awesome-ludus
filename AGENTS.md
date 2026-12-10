@@ -7,7 +7,7 @@ Ludus is an isolated lab environment for research, development and testing; Inse
 
 ## Agent setup
 
-When the `ludus-mcp` tools or the Ludus skills (`range-config`, `ludus-cli`, `environment-guide`, troubleshooting) are missing from your session, follow [docs/instructions/agent-setup.md](docs/instructions/agent-setup.md).
+When the `ludus` tools or the Ludus skills (`range-config`, `ludus-cli`, `environment-guide`, troubleshooting) are missing from your session, follow [docs/instructions/agent-setup.md](docs/instructions/agent-setup.md).
 
 ## Ludus skill documentation accuracy
 

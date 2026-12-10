@@ -6,7 +6,7 @@ sufficiently defined, not authorized to execute.
 ## Docs
 - [x] **DOCS-001 - done (2026-12-08, `e303f57`):** Create project setup instructions that can be fed to an agent to configure and install MCPs and skills. Design approved 2026-12-08: committed `opencode.json` reading the key and server URL from files in `~/.secrets/`, plus `docs/instructions/agent-setup.md`.
     - Evidence: `opencode.json` has the shape of the working Home entry and resolves to the same URL (`https://ludus:8080`, confirmed by the operator) and key file. The skills install step was run in a scratch directory and writes `.agents/skills/` and `skills-lock.json`, both ignored.
-    - Not verified: `opencode mcp list` from this checkout showing `ludus-mcp` connected; the session that wrote this could not run the OpenCode CLI or see `~/.secrets/ludus-url`.
+    - Not verified: `opencode mcp list` from this checkout showing `ludus` connected; the session that wrote this could not run the OpenCode CLI or see `~/.secrets/ludus-url`.
     - https://gitlab.com/badsectorlabs/ludus-mcp; replace `<YOUR_API_KEY>` with `{file:~/<PATH_TO_A_FILE>}`;gitignored if inside repo
     - https://gitlab.com/badsectorlabs/ludus-skills;install to project if not already present
 

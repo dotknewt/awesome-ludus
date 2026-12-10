@@ -1,7 +1,7 @@
 # Set up the Ludus MCP server and skills
 
 Follow these steps, in order, to give an OpenCode session in this checkout
-the `ludus-mcp` tools and the Ludus skills. Each step ends with a check;
+the `ludus` tools and the Ludus skills. Each step ends with a check;
 move on only when the check passes.
 
 The repository's `opencode.json` starts the server
@@ -74,12 +74,12 @@ OpenCode in this checkout. Then:
 opencode mcp list
 ```
 
-Done when `ludus-mcp` is listed as connected and a call to the read-only
+Done when `ludus` is listed as connected and a call to the read-only
 operation `index` through `call_ludus_api` returns the Ludus version.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `ludus-mcp` is listed as failed and the OpenCode log has `config file reference is missing or unreadable` | A missing file is read as an empty value | Step 3 |
+| `ludus` is listed as failed and the OpenCode log has `config file reference is missing or unreadable` | A missing file is read as an empty value | Step 3 |
 | `call_ludus_api` returns 401 or 403 | Wrong or expired API key | The human rewrites the key file |
 | Timeouts or connection refused | Wrong URL, or the Ludus host is not reachable from this machine | The human fixes the URL file or the network path (for example WireGuard) |
 
