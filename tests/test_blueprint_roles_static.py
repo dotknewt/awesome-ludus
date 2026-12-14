@@ -86,8 +86,11 @@ def role_entry_problems(blueprint, item):
         return problems
     if not isinstance(name, str) or not name.startswith("dotknewt."):
         problems.append(f"blueprint {blueprint} has an invalid dotknewt role name")
-    if not isinstance(src, str) or not src:
-        problems.append(f"blueprint {blueprint} must declare a dotknewt role src")
+    if "src" in item and (not isinstance(src, str) or not src):
+        problems.append(
+            f"blueprint {blueprint} role entry {name}: "
+            "src, when set, must be the role's repository URL"
+        )
     if not set(item) <= {"name", "src", "version"}:
         problems.append(f"blueprint {blueprint} has unsupported keys for {name}")
     if "version" in item and (
@@ -221,7 +224,7 @@ class BlueprintRolesStatic(unittest.TestCase):
             for problem in problems:
                 self.fail(problem)
             for name, item in sorted(entries_by_name.items()):
-                if name not in fixture:
+                if name not in fixture or "src" not in item:
                     continue
                 with self.subTest(blueprint=blueprint, declared=name):
                     self.assertEqual(
@@ -254,6 +257,22 @@ class BlueprintRolesStatic(unittest.TestCase):
                 },
             ),
             [],
+        )
+
+    def test_role_entry_problems_accepts_galaxy_entry_without_src(self):
+        self.assertEqual(
+            role_entry_problems("example-blueprint", {"name": "dotknewt.example"}),
+            [],
+        )
+
+    def test_role_entry_problems_rejects_empty_src(self):
+        self.assertIn(
+            "blueprint example-blueprint role entry dotknewt.example: "
+            "src, when set, must be the role's repository URL",
+            role_entry_problems(
+                "example-blueprint",
+                {"name": "dotknewt.example", "src": ""},
+            ),
         )
 
     def test_blueprint_scan_rejects_non_fixture_empty_version(self):

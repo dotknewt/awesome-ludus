@@ -32,9 +32,11 @@ Ludus installs external Ansible roles and collections from the blueprint's
 - Declare upstream roles and collections in `requirements.yml` and follow the
   [version rules in the authoring guide](docs/instructions/ludus-authoring.md#reusable-role-design).
   Off-Galaxy roles must include `src`.
-- Declare each reusable `dotknewt.*` role with its namespaced `name` and
-  `src: https://github.com/dotknewt/<role_name>`. Set `version` only to hold a
-  role back to a specific git ref.
+- Declare each reusable `dotknewt.*` role by its namespaced `name`. A role on
+  Ansible Galaxy needs nothing else. Add
+  `src: https://github.com/dotknewt/<role_name>` only for a role that is not
+  on Galaxy yet, or to install one straight from its repository. Set
+  `version` only to hold a role back.
 - Blueprint-specific roles belong in `ansible/roles/` and must include
   `meta/version.yml`.
 
